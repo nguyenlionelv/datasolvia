@@ -1,0 +1,14 @@
+# Cấu hình mẫu, chưa phải benchmark đã chạy.
+dataset:
+  source: null
+  license: null
+  sha256: null
+  target: null
+split:
+  test_size: 0.2
+  seed: 42
+  strategy: stratified
+models: [LogisticRegression, RandomForestClassifier]
+methods: [minimal, reference, agent]
+metrics: [f1_macro, average_precision]
+# DS-01: chốt số lần lặp, tham số và lớp dương trước khi đánh giá.

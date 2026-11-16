@@ -1,0 +1,42 @@
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports: ["127.0.0.1:5173:5173"]
+    environment:
+      VITE_PROXY_TARGET: http://backend:3000
+    depends_on: [backend]
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      HOST: 0.0.0.0
+      BACKEND_PORT: "3000"
+      AI_SERVICE_URL: http://ai-service:8000
+    depends_on: [ai-service]
+  ai-service:
+    build:
+      context: .
+      dockerfile: ai-service/Dockerfile
+    expose: ["8000"]
+    environment:
+      RUNTIME_DIR: /app/runtime
+    volumes: ["./runtime:/app/runtime"]
+  ai-worker:
+    profiles: [worker]
+    build:
+      context: .
+      dockerfile: ai-service/Dockerfile
+    command: ["python", "-m", "ai_service.worker"]
+    environment:
+      RUNTIME_DIR: /app/runtime
+      LLM_PROVIDER: ${LLM_PROVIDER:-gemini}
+      LLM_MODEL: ${LLM_MODEL:-gemini-3.8-flash}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    volumes: ["./runtime:/app/runtime"]
+# Worker chưa triển khai; không bật profile này trước SYS-04/SYS-05.
+# Chưa cấp Docker socket; quyền và giới hạn executor phải triển khai ở SYS-05.

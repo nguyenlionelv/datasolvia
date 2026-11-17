@@ -1,7 +1,7 @@
 # Kế hoạch triển khai — AI Agent & Data Science
 
-**Phiên bản:** 1.0 — **Ngày:** 16/11/2026.
-**Cơ sở:** [Project Overview](</D:/Users/BuiTrongNguyen/CodexProject/Data Analysis AI Agent/docs/project-overview.md>) và [System Design v1.7](</D:/Users/BuiTrongNguyen/CodexProject/Data Analysis AI Agent/docs/system-design.md>).
+**Phiên bản:** 1.1 — **Ngày cập nhật:** 17/11/2026.
+**Cơ sở:** [Project Overview](</D:/Users/BuiTrongNguyen/CodexProject/Data Analysis AI Agent/docs/project-overview.md>) và [System Design v1.8](</D:/Users/BuiTrongNguyen/CodexProject/Data Analysis AI Agent/docs/system-design.md>).
 
 **Bàn giao:** đầu ra, cách gọi hàm và điều kiện nghiệm thu áp dụng theo [Quy ước bàn giao giữa hai thành viên](handoff-contract.md).
 
@@ -31,11 +31,11 @@ Kế hoạch chia thành hai phần: **Thành viên 1 phụ trách toàn bộ ph
 | SYS-05 | Sandbox, PythonExecutor, giới hạn tài nguyên và xuất ảnh trong container | Code sinh không chạy ở API/worker. Kiểm tra chặn mạng/đọc ngoài phạm vi, timeout, hủy, giới hạn output. Plotly xuất PNG/SVG khi tắt mạng | SYS-02 |
 | SYS-06 | Viết base_tool, registry và từng lớp tool riêng. Nối tới hàm DS | Đăng ký riêng đủ 11 tool trong system-design. Kiểm tra tham số/quyền, trả lỗi thống nhất. Không dùng chung DataFrame mutable | SYS-01, SYS-05 và kết quả bàn giao lần lượt từ DS-03 đến DS-06 |
 | SYS-07 | Adapter Gemini/GPT-6 Luna và cấu hình model | Cả hai gọi tool, trả dữ liệu có cấu trúc và stream đúng. Key chỉ ở AI Service. Ghi model/token theo run | SYS-01, SYS-02 |
-| SYS-08 | Agent cho UN-01: hiểu câu hỏi, gọi tool đọc, phân tích, biểu đồ và hỏi bổ sung | Câu hỏi thống kê/biểu đồ cho kết quả đúng. Câu hỏi chỉ đọc không tạo bản dữ liệu đã biến đổi. Lịch sử gắn đúng dataset/version | SYS-04, SYS-07, nhóm tool đọc/biểu đồ của SYS-06 và DS-03, DS-04 |
+| SYS-08 | Agent cho UN-01: hiểu câu hỏi, gọi tool đọc, phân tích, biểu đồ, hỏi bổ sung và quản lý memory | Câu hỏi thống kê/biểu đồ cho kết quả đúng. Câu hỏi chỉ đọc không tạo bản dữ liệu đã biến đổi. Giữ memory ngắn hạn và memory theo version. Summary dài hạn cập nhật từ summary cũ + 5 cặp hỏi–trả lời mới, lưu SQLite và dùng lại qua session của cùng dataset | SYS-04, SYS-07, nhóm tool đọc/biểu đồ của SYS-06 và DS-03, DS-04 |
 | SYS-09 | Agent cho UN-02, lưu phiên bản, rollback, retry và khôi phục sau lỗi | Tự xử lý theo yêu cầu. Chia tập trước khi fit. Kiểm tra bằng quy tắc DS. Gửi lại/crash không sửa hai lần. Lỗi/hủy trước hoàn tất không đổi bản đang dùng | SYS-08 và DS-05, DS-06, DS-07 |
 | SYS-10 | Đóng gói kết quả: CSV, report.md, recipe.json, pipeline.py, transformer và biểu đồ | Tải được file đúng run/version. Có giải thích/cảnh báo. Giữ schema/nhãn. Mở transformer trong sandbox và áp dụng lại được. Chưa đạt thì không báo sẵn sàng để train | SYS-06, SYS-09 và kết quả từ DS-06, DS-07 |
 | SYS-11 | Hoàn thiện React và Node.js: chat, upload, bảng, biểu đồ, tiến độ, lịch sử và download | Chạy được UN-01 và UN-02 xuyên suốt. Hiển thị đúng lỗi, chờ bổ sung, hủy và kết quả. Có thể tận dụng AI Coding. Thành viên 1 review và kiểm tra tích hợp | Bắt đầu bằng dữ liệu mẫu sau SYS-01. Hoàn tất sau SYS-10 |
-| SYS-12 | Kiểm thử tích hợp, khả năng khôi phục, giới hạn và tương thích model | Có test cho upload sai/vượt giới hạn, lỗi model/tool, timeout, hủy, restart, gửi trùng và rollback. Log truy được theo run. Không lộ key/đường dẫn host | SYS-05 đến SYS-11 |
+| SYS-12 | Kiểm thử tích hợp, khả năng khôi phục, giới hạn và tương thích model | Có test cho upload sai/vượt giới hạn, lỗi model/tool, timeout, hủy, restart, gửi trùng và rollback. Kiểm tra memory ở cặp 4/5/6/10, mở session mới, restart, lỗi summary/retry và đổi version. Không dùng nhầm memory giữa dataset hoặc các lần benchmark. Log truy được theo run. Không lộ key/đường dẫn host | SYS-05 đến SYS-11 |
 | SYS-13 | Đóng gói demo, hướng dẫn chạy và bằng chứng kết quả | Môi trường được khóa phiên bản. Có hướng dẫn cấu hình model, chạy ứng dụng/test. Demo được hai nhu cầu. Công bố giới hạn đã đo | SYS-12, DS-08 |
 
 **Cách làm:** dựng UI bằng dữ liệu mẫu từ sớm. Nối chức năng thật dần khi AI Service và hàm DS sẵn sàng. Chỉ cho phép chạy Python do LLM sinh sau khi SYS-05 đạt. Không cần chờ cả bộ tool hoàn thiện mới tích hợp tool đầu tiên.

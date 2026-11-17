@@ -1,6 +1,6 @@
 # Yêu cầu chức năng, kiến trúc và tech stack
 
-**Phiên bản:** 1.7 — **Ngày cập nhật:** 16/11/2026. Cơ sở: [Project Overview](</D:/Users/BuiTrongNguyen/CodexProject/Data Analysis AI Agent/docs/project-overview.md>).
+**Phiên bản:** 1.8 — **Ngày cập nhật:** 17/11/2026. Cơ sở: [Project Overview](</D:/Users/BuiTrongNguyen/CodexProject/Data Analysis AI Agent/docs/project-overview.md>).
 **Phạm vi:** Data Scientist sử dụng cá nhân với một bảng CSV cho bài toán phân loại nhị phân. Giới hạn thử nghiệm đồng thời là 10 MB, 50.000 dòng, 100 cột.
 
 ## 1. Yêu cầu chức năng
@@ -67,7 +67,7 @@ API tối thiểu gồm upload/dataset, session/chat, tạo và xem run, events,
 | LLM — OpenAI | OpenAI Responses API, GPT-6 Luna (gpt-6-luna), dùng langchain-openai | Lựa chọn bổ sung với LLM_PROVIDER=openai, LLM_MODEL=gpt-6-luna, hỗ trợ tool calling và structured output, cần kiểm thử adapter trên cùng benchmark. |
 | Data Science | Pandas, NumPy, SciPy, scikit-learn | EDA, kiểm định, preprocessing và mô hình benchmark. |
 | Preprocessing | scikit-learn Pipeline + ColumnTransformer | Tách fit/transform. Dùng lại cho test/dữ liệu mới và CV. |
-| Lưu trữ | SQLite + SQLAlchemy, langgraph-checkpoint-sqlite và local filesystem + PyArrow | AI Service sở hữu metadata/checkpoint và file. Working versions dùng Parquet, bàn giao CSV. Node.js chưa cần database riêng. |
+| Lưu trữ | SQLite + SQLAlchemy, langgraph-checkpoint-sqlite và local filesystem + PyArrow | AI Service sở hữu metadata, checkpoint, memory tóm tắt và file. Working versions dùng Parquet, bàn giao CSV. Node.js chưa cần database riêng. |
 | Tái lập và bàn giao | JSON recipe + mã Python + joblib | Lưu tham số/schema và transformer đã fit. Artifact joblib chỉ được nạp trong sandbox, không deserialize trong API/runner. |
 | Sandbox và chạy local | Docker SDK for Python + Docker Engine/Desktop (Linux containers) và Docker Compose | Compose chạy Node.js, AI API/runner và volumes. Chỉ runner có quyền Docker. Dev dùng Vite. Bản build React được Node.js phục vụ như static assets. |
 | Kiểm thử và thực nghiệm | pytest + HTTPX, Vitest, Playwright và notebook/script benchmark | Kiểm tra AI/data, Node.js/React, luồng xuyên suốt và kết quả DS tái lập được. |
@@ -220,25 +220,56 @@ Mỗi tool là một đơn vị gọi độc lập với tên, schema và capabi
                                                                ↓
                                                  Synthesis → Finalize
 
-- **Resolve Context / Intent:** xác định dataset/version, thông tin còn thiếu và quyền theo yêu cầu. UN-01 chỉ được phân tích, tạo chart/report. UN-02 mới được commit biến đổi. Executor kiểm tra capability trước mọi tool call, kể cả PythonExecutor. Nhánh phân tích không thể tự nâng quyền ghi.
+- **Resolve Context / Intent:** xác định dataset/version, nạp memory đúng phạm vi, thông tin còn thiếu và quyền theo yêu cầu. UN-01 chỉ được phân tích, tạo chart/report. UN-02 mới được commit biến đổi. Executor kiểm tra capability trước mọi tool call, kể cả PythonExecutor. Nhánh phân tích không thể tự nâng quyền ghi.
 - **Plan / Execute / Validate:** chọn công cụ theo yêu cầu, không chạy pipeline cố định cho mọi câu hỏi. Kết quả hợp lệ có thể dẫn đến tool tiếp theo, tổng hợp hoặc commit. Lỗi có thể khắc phục dẫn đến Repair trong cùng ngân sách run.
 - **Ask Input:** lưu câu hỏi và checkpoint, chuyển waiting_input rồi nhả worker. Bổ sung thông tin tiếp tục cùng run/thread. Phải kiểm tra lại version/revision trước khi thực thi. Đây là làm rõ đầu vào, không phải phê duyệt từng bước.
 - **Synthesis / Finalize:** chuẩn bị giải thích từ metrics/artifact đã xác thực, phân biệt phát hiện, giả định và lợi ích dự kiến. Sau đó finalize kết quả/trạng thái, đồng thời commit phiên bản nếu UN-02. Chỉ báo hoàn tất sau khi transaction được ghi nhận. Mất kết nối hoặc lỗi gửi phản hồi sau commit không đổi run thành failed và không chạy lại biến đổi.
 - **LLM adapter:** chọn Gemini hoặc OpenAI qua LLM_PROVIDER/LLM_MODEL. Mặc định Gemini, bổ sung gpt-6-luna qua Responses API. Chuẩn hóa message, tool call/result, structured output, streaming và token usage. Lưu provider/model/prompt version theo run. Key chỉ ở AI Service. Thay model cần chạy lại kiểm thử tương thích và benchmark.
 
-### 5.6. Session Management & AgentState
+### 5.6. Session Management, AgentState & Memory
+
+**Ba phần memory:**
+
+| Loại | Cách dùng |
+| --- | --- |
+| Ngắn hạn | Giữ như hiện tại: lịch sử gần đây, AgentState và checkpoint phục vụ hội thoại/tác vụ đang chạy. Resume dùng cùng thread_id. |
+| Dài hạn | Bản tóm tắt cuốn chiếu được lưu trong SQLite theo dataset_id, dùng lại qua nhiều run và session của cùng dataset. Mỗi lần cập nhật gộp bản tóm tắt trước với 5 cặp hỏi–trả lời mới chưa được tóm tắt. |
+| Theo phiên bản | Giữ metadata, recipe, kết quả tool và artifact gắn với version_id như hiện tại. Đây là căn cứ đối chiếu dữ liệu của từng phiên bản, không thay bằng lời tóm tắt. |
+
+**Cách cập nhật memory dài hạn:**
+
+```text
+Tóm tắt mới = Tóm tắt(tóm tắt trước + 5 cặp hỏi–trả lời mới)
+
+Lần 1: đối thoại 1–5 → tóm tắt S1
+Lần 2: S1 + đối thoại 6–10 → tóm tắt S2
+Lần 3: S2 + đối thoại 11–15 → tóm tắt S3
+```
+
+- Một đối thoại là một cặp câu hỏi của người dùng và phản hồi hoàn tất của agent. Các message gọi tool không được tính thành đối thoại riêng. Chỉ cập nhật sau khi cặp hỏi–trả lời đã lưu, kể cả phản hồi báo lỗi, nhưng phải giữ rõ kết quả thành công/thất bại. Run còn waiting_input hoặc tool call chưa có kết quả không bị cắt để tóm tắt.
+- Mỗi dataset có thứ tự đối thoại do server cấp. Lưu mốc đã tóm tắt để chỉ lấy 5 cặp tiếp theo, không gộp lại các cặp đã có trong summary. Chưa đủ 5 thì giữ các cặp còn lại để dùng trực tiếp và gộp ở lần sau.
+- Summary giữ mục tiêu, quyết định đã xác nhận, ràng buộc, câu hỏi còn mở và kết quả có bằng chứng. Giữ nguồn session/turn/version để đối chiếu. Không tự biến suy đoán hoặc tác vụ thất bại thành sự thật đã xác nhận.
+- Bản tóm tắt mặc định tối đa 1.000 token, có thể cấu hình. Đầu vào vẫn phải kiểm tra ngân sách token, dùng số liệu/refs đã giới hạn thay vì toàn bộ CSV, log hay blob. Nếu 5 cặp quá dài, chia nhỏ phần tóm tắt nhưng chỉ cập nhật mốc khi đã xử lý đủ batch.
+- Ghi summary, danh sách nguồn, mốc đối thoại và revision trong cùng transaction. Retry cùng batch không được gộp hai lần. Nếu model tóm tắt lỗi, giữ summary/mốc cũ và lịch sử gốc để thử lại, không đổi một run đã hoàn tất thành failed. Việc cập nhật memory không chạy lại biến đổi dữ liệu.
+
+**Cách đọc memory:** trước mỗi run, lấy summary của dataset đang dùng, các cặp chưa được tóm tắt và lịch sử gần đây của session, loại trùng theo turn ID rồi giới hạn theo token. Phiên mới trên cùng dataset được nạp summary và các cặp còn lại, nên memory không mất khi đổi session hoặc restart. Dataset khác không dùng chung summary.
+
+Thông tin phụ thuộc phiên bản trong summary phải có version_id và được lọc/đối chiếu khi đổi version hoặc rollback. Target, ý nghĩa nhãn, ID và ràng buộc đã xác nhận được đọc từ metadata có cấu trúc. Summary không được ghi đè metadata hoặc tự cấp quyền thực thi. Khi benchmark, memory được cô lập theo từng lần chạy và chỉ nhận thông tin train được phép dùng, không mang kết quả test hoặc kết quả của phương án khác sang lần đánh giá tiếp theo.
+
+Nguồn tham khảo: [LangGraph về tóm tắt hội thoại](https://docs.langchain.com/oss/python/langgraph/add-memory#summarize-messages) và [phạm vi memory ngắn hạn/dài hạn](https://docs.langchain.com/oss/python/concepts/memory). Tóm tắt chỉ nằm trong một thread vẫn thuộc quản lý ngữ cảnh ngắn hạn. Thiết kế ở đây lưu riêng và nạp lại qua session để phục vụ memory dài hạn.
 
 | Dữ liệu | Nơi lưu và nội dung |
 | --- | --- |
 | Session | SQLite: session_id, active_dataset_id, created_at, last_active. Lịch sử thông điệp có tham chiếu phiên bản liên quan. Phiên bản hiện hành được tra cứu từ Dataset. |
 | Dataset | SQLite: dataset_id, original ref/hash, current_version_id, revision và schema metadata. Đây là nguồn chuẩn duy nhất cho con trỏ phiên bản hiện hành. |
 | Run | SQLite: run_id, thread_id, input version/revision, mode, status, pending_input, operation IDs, retry/step counters, provider/model, usage và kết quả/lỗi. |
-| AgentState | LangGraph checkpoint: messages đã quản lý độ dài, session/run/dataset refs, plan/pending tool, capability, counters và refs tới metrics/artifact. Không chứa DataFrame, toàn bộ CSV, secret hoặc blob ảnh. |
+| AgentState | LangGraph checkpoint: messages đã quản lý độ dài, session/run/dataset refs, summary ref/revision, plan/pending tool, capability, counters và refs tới metrics/artifact. Không chứa DataFrame, toàn bộ CSV, secret hoặc blob ảnh. |
+| MemorySummary | SQLite: dataset_id, nội dung tóm tắt, source_turn_ids kèm session/version refs, last_summarized_seq, revision và updated_at. Lịch sử gốc được giữ để kiểm tra hoặc tạo lại summary. Memory benchmark thêm evaluation_run_id để tách từng lần đánh giá. |
 | Nội dung dữ liệu | Filesystem: original, versions, staging và artifacts. SQLite giữ quan hệ, schema/hash và vị trí do server quản lý. |
 
 Vòng đời run: **queued → running → succeeded/failed/cancelled**, có nhánh **running → waiting_input → queued** khi cần bổ sung. Run queued/waiting_input cũng có thể bị hủy trực tiếp. Run đã finalize giữ nguyên trạng thái, cancel trả trạng thái hiện có. Resume dùng cùng thread_id và một run chỉ có một worker giữ quyền thực thi. Session chọn dataset đang làm việc. Trường input_version của run được cố định khi tạo, context và cache phải được kiểm tra lại khi đổi dataset hoặc rollback.
 
-Startup kiểm tra run dở, container còn chạy, operation đã commit và checkpoint trước khi tiếp tục hoặc đánh dấu lỗi. Không chạy lại mù tác vụ ghi. Giới hạn context theo token và tóm tắt lịch sử nhưng giữ refs tới dữ liệu/bằng chứng. Chỉ tự dọn staging của tác vụ đã kết thúc. Xóa session/dataset cần yêu cầu rõ và phải hủy hoặc kết thúc run liên quan trước, không tự xóa dữ liệu đã commit sau 24 giờ.
+Startup kiểm tra run dở, container còn chạy, operation đã commit và checkpoint trước khi tiếp tục hoặc đánh dấu lỗi. Không chạy lại mù tác vụ ghi. Giới hạn context theo token và giữ refs tới dữ liệu/bằng chứng khi tóm tắt. Chỉ tự dọn staging của tác vụ đã kết thúc. Xóa session/dataset cần yêu cầu rõ và phải hủy hoặc kết thúc run liên quan trước, không tự xóa dữ liệu đã commit sau 24 giờ. Xóa session thì tạo lại summary từ các nguồn còn được giữ, không tiếp tục dùng nội dung đã yêu cầu xóa. Xóa dataset thì xóa summary tương ứng.
 
 ### 5.7. Output Formatter & Visualization Contract
 

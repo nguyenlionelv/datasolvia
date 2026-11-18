@@ -18,7 +18,7 @@
 | FR-09 | Kiểm tra và giải thích | Kiểm tra schema, ràng buộc, thay đổi trước/sau. Báo rõ điều kiện chưa đạt. Không gắn nhãn “sẵn sàng để train” cho kết quả chưa đạt. |
 | FR-10 | Bàn giao kết quả | Xuất CSV đã làm sạch hoặc train.csv/test.csv, report.md kèm ảnh biểu đồ PNG/SVG khi có, recipe.json, mã pipeline, transformer đã fit và schema/nhãn để áp dụng lại. |
 | FR-11 | Phiên và phiên bản | Lưu lịch sử, phiên bản, kết quả và trạng thái. Cho phép xem lại/khôi phục phiên bản, theo dõi tiến độ, hủy tác vụ và tải artifact. |
-| FR-12 | Thực nghiệm DS | Bộ chạy riêng so sánh preprocessing tối thiểu, notebook tham chiếu và agent trên 5–8 dataset, dùng Logistic Regression và Random Forest, đồng thời lưu cấu hình, F1-macro, AP khi phù hợp, thời gian và công sức sử dụng. |
+| FR-12 | Thực nghiệm DS | Bộ chạy riêng so sánh preprocessing tối thiểu, notebook tham chiếu và agent trên 8-10 dataset, dùng Logistic Regression và Random Forest, đồng thời lưu cấu hình, F1-macro, AP khi phù hợp, thời gian và công sức sử dụng. |
 | FR-13 | Visualization | Tạo histogram, box/violin, scatter, bar, line, heatmap tương quan/missing và scatter matrix có giới hạn, đồng thời hỗ trợ phân nhóm theo target, biểu đồ tỷ lệ lớp và so sánh trước/sau. Hiển thị tương tác, diễn giải và tải biểu đồ. |
 
 UN-02 tự động thực hiện và xuất kết quả, không xin phê duyệt từng bước. Thiếu thông tin thì hỏi bổ sung. Lỗi được khắc phục trong giới hạn và báo rõ nếu thất bại. Training trong FR-12 phục vụ đánh giá ngoài luồng ứng dụng. Phê duyệt từng phần, phân loại đa lớp, nhiều bảng, RAG và SHAP để giai đoạn sau.

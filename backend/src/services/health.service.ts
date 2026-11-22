@@ -1,7 +1,26 @@
-import { pingAIService } from "../clients/ai-service.client.js";
 import type { HealthModel } from "../models/health.model.js";
-export async function getHealth(): Promise<HealthModel> {
-  const reachable = await pingAIService();
-  return { status: reachable ? "ok" : "degraded", service: "backend",
-    aiService: reachable ? "reachable" : "unreachable", stage: "scaffold" };
+
+export type HealthCheck = (requestId: string) => Promise<boolean>;
+
+export async function getHealth(
+  requestId: string,
+  checkAIService: HealthCheck,
+): Promise<HealthModel> {
+  const reachable = await checkAIService(requestId);
+
+  if (reachable) {
+    return {
+      status: "ok",
+      service: "backend",
+      aiService: "reachable",
+      stage: "scaffold",
+    };
+  }
+
+  return {
+    status: "degraded",
+    service: "backend",
+    aiService: "unreachable",
+    stage: "scaffold",
+  };
 }

@@ -7,10 +7,11 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "dev:web": "pnpm --filter @data-agent/frontend dev",
-    "dev:backend": "pnpm --filter @data-agent/backend dev",
-    "build": "pnpm --filter @data-agent/frontend build && pnpm --filter @data-agent/backend build",
-    "typecheck": "pnpm -r --if-present typecheck",
+    "dev:web": "pnpm --filter @data-agent/contracts build && pnpm --filter @data-agent/frontend dev",
+    "dev:backend": "pnpm --filter @data-agent/contracts build && pnpm --filter @data-agent/backend dev",
+    "build": "pnpm --filter @data-agent/contracts build && pnpm --filter @data-agent/frontend build && pnpm --filter @data-agent/backend build",
+    "typecheck": "pnpm --filter @data-agent/contracts build && pnpm -r --if-present typecheck",
+    "test": "pnpm --filter @data-agent/contracts build && pnpm --filter @data-agent/backend exec tsx --test ../tests/sys-02.test.mts",
     "contracts:export": "python -B scripts/export_openapi.py",
     "contracts:generate": "node scripts/generate_contracts.mjs",
     "check:structure": "python scripts/check_structure.py"

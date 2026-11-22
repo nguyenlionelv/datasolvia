@@ -1,6 +1,1 @@
-export interface HealthModel {
-  status: "ok" | "degraded";
-  service: "backend";
-  aiService: "reachable" | "unreachable";
-  stage: "scaffold";
-}
+export type { BackendHealth as HealthModel } from "@data-agent/contracts";

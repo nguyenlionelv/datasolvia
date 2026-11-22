@@ -2,3 +2,6 @@ packages:
   - frontend
   - backend
   - packages/*
+
+allowBuilds:
+  esbuild@0.28.2: true

@@ -1,4 +1,11 @@
 .git
+.agents
+.codex
+.github
+AGENTS.md
+instruction.md
+hybrid_codex_harness
+hybrid_codex_harness.zip
 **/node_modules
 **/.venv
 **/__pycache__

@@ -11,6 +11,11 @@
     "dev:backend": "pnpm --filter @data-agent/backend dev",
     "build": "pnpm --filter @data-agent/frontend build && pnpm --filter @data-agent/backend build",
     "typecheck": "pnpm -r --if-present typecheck",
+    "contracts:export": "python -B scripts/export_openapi.py",
+    "contracts:generate": "node scripts/generate_contracts.mjs",
     "check:structure": "python scripts/check_structure.py"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.0.0"
   }
 }

@@ -1,9 +1,22 @@
 # Contract
 
+Tài liệu quy định giao diện hàm Data Science, hợp đồng tool, cấu trúc kết quả
+và API của phiên bản đầu tiên. Các chữ ký và ví dụ mô tả yêu cầu triển khai;
+việc đáp ứng hợp đồng phải được xác nhận bằng kiểm thử.
+
+- Các bước/version trung gian không bắt buộc xuất CSV; `csv_artifact` có thể
+  là `null`. Chỉ cung cấp download khi file thực tế đã tồn tại.
+- Train/test là hai tập con và các artifact gắn với cùng một dataset version
+  và một kết quả split; không tạo hai version hiện hành độc lập.
+- Giao diện session/dataset/import run của SYS-03 được mô tả trong
+  [nguồn OpenAPI SYS-03](../packages/contracts/sys-03.openapi.json).
+  Nguồn này được quản lý riêng, không phải bản xuất từ FastAPI.
+- Tham chiếu dữ liệu và input/output của 11 tool được quy định tại mục
+  2.6–2.7; response danh sách version được quy định tại mục 4.8.
+
 ## 1. Cách gọi hàm DS
 
-**Trạng thái:** bản đề xuất cho SYS-01/DS-01, chờ rà soát trước khi triển khai.
-Các chữ ký dưới đây mô tả giao diện, chưa phải code xử lý đã chạy được.
+Các chữ ký dưới đây xác định giao diện bàn giao của SYS-01/DS-01.
 Cơ sở: [quy ước bàn giao](handoff-contract.md) và [thiết kế hệ thống](system-design.md).
 
 Hàm thuộc `ai-service/src/ai_service/processing/`. Tool và hạ tầng cung cấp dữ liệu,
@@ -89,10 +102,10 @@ class TransformData:
 
 `DSResult` dùng nội bộ Python; tool chuyển bảng, figure và transformer thành JSON
 hoặc mã tham chiếu sau khi lưu. `metrics` chứa số liệu do hàm tính, `warnings`
-chứa cảnh báo có mã. `parameters` nhận tham số của từng operation; tên method,
-operation và các giá trị được hỗ trợ sẽ được chốt cùng từng hàm trước triển khai.
+chứa cảnh báo có mã. `parameters` nhận tham số của từng operation; method,
+operation và các giá trị hợp lệ phải tuân theo danh mục tại mục 2.7.
 
-### 1.2. Profiling và đề xuất schema
+### 1.2. Profiling và gợi ý schema
 
 ```python
 # processing/profiling.py
@@ -113,7 +126,7 @@ def recommend_schema(data: DataFrame) -> DSResult[DataFrame]:
   `metrics`: `row_count`, `column_count`, `duplicate_rows`.
   `distributions` chứa bảng phân phối theo cột; `class_distribution` có khi chỉ định target.
 - `recommend_schema` trả bảng `column`, `current_dtype`, `suggested_dtype`, `reason`.
-  Chỉ đề xuất, không đổi kiểu dữ liệu.
+  Chỉ trả gợi ý, không đổi kiểu dữ liệu.
 
 ### 1.3. Thống kê, outlier và biểu đồ
 
@@ -284,8 +297,9 @@ def compare_data(
 - Dữ liệu test không được dùng để chọn phương pháp hoặc học tham số preprocessing.
 - Sai cột, kiểu tham số hoặc điều kiện đầu vào: `ValueError`. Method/operation
   chưa hỗ trợ: `NotImplementedError`. Tool chuyển lỗi sang định dạng chung.
-- Các class kết quả ở đây là kiểu Python nội bộ. Hợp đồng tool nằm ở phần 2,
-  API ở phần 4; danh sách method/operation cụ thể và ví dụ có đáp án sẽ được chốt tiếp.
+- Các class kết quả trong phần này là kiểu Python nội bộ. Hợp đồng tool nằm
+  ở phần 2, API ở phần 4. Method/operation tuân theo mục 2.7; mỗi biến thể
+  phải có fixture với đáp án để kiểm thử.
 
 ## 2. Hợp đồng gọi tool
 
@@ -293,12 +307,15 @@ Mỗi tool là một class, có `execute()` làm điểm gọi chính. Tool nh�
 được kiểm tra bằng schema và context do hệ thống cấp, gọi hàm DS qua executor,
 rồi trả kết quả theo schema. Logic tính toán vẫn nằm trong `processing/`.
 
-Phần này thống nhất cấu trúc chung. Schema tham số/kết quả chi tiết của từng
-tool sẽ được chốt lần lượt; các thân hàm `...` chưa phải triển khai thật.
+Phần này quy định cấu trúc chung. Schema tham số/kết quả chi tiết của từng
+tool nằm tại mục 2.6–2.7. Ký hiệu `...` trong ví dụ biểu thị thân hàm được
+lược bỏ, không phải phần triển khai chức năng.
 
 ### 2.1. Tham số Agent được truyền
 
 ```python
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict
 
 
@@ -308,6 +325,8 @@ class ToolInput(BaseModel):
 
 class ProfileDataInput(ToolInput):
     version_ref: str
+    split_ref: str | None = None
+    partition: Literal["all", "train", "test"] = "all"
     target: str | None = None
 ```
 
@@ -433,7 +452,7 @@ qua executor, nhận kết quả DS và đóng gói thành `ToolSuccess[ProfileO
 Hệ thống kiểm tra schema đầu ra trước khi chuyển kết quả cho Agent.
 
 Các tham chiếu bảng trong ví dụ là artifact của đúng run/version và được liệt kê
-trong `artifact_refs`. Schema nội dung bảng sẽ được chốt cùng hợp đồng bảng.
+trong `artifact_refs`. Schema nội dung bảng dùng hợp đồng TableData ở mục 3.1.
 
 ### 2.5. Registry và quy tắc thực thi
 
@@ -454,6 +473,344 @@ trong `artifact_refs`. Schema nội dung bảng sẽ được chốt cùng hợp
 - Lỗi đầu vào, quyền, tham chiếu, thực thi hoặc output không hợp lệ được lớp có
   trách nhiệm chuyển thành `ToolFailure`. Không trả success mặc định khi chưa có
   xử lý thật; chỉ retry lỗi có thể khắc phục trong ngân sách của run.
+
+### 2.6. Tham chiếu dữ liệu, split và kết quả biến đổi
+
+Train/test dùng chung version. Các trường dưới đây xác định snapshot,
+kết quả split và phạm vi dữ liệu mà tool sử dụng.
+
+**DataSelection — dùng cho tool đọc dữ liệu:**
+
+| Trường | Kiểu / mặc định | Quy tắc |
+| --- | --- | --- |
+| `version_ref` | ID bắt buộc | Chọn snapshot dữ liệu: version đã công bố hoặc candidate của cùng run. |
+| `split_ref` | ID artifact hoặc `null`, mặc định `null` | Chọn bản ghi chia train/test (split manifest). |
+| `partition` | `all\|train\|test`, mặc định `all` | `all` dùng toàn bộ version và không truyền `split_ref`; `train/test` bắt buộc có `split_ref`. |
+
+Ví dụ: cùng `version_ref="v1"` và `split_ref="split-01"`, dùng
+`partition="train"` để đọc tập train, `partition="test"` để đọc tập test.
+
+Các trường này nằm trực tiếp trong input, không bọc thêm `data`.
+`ProfileDataInput` ở mục 2.1 áp dụng các quy tắc của `DataSelection`.
+
+**Bản ghi chia tập (split manifest):**
+
+Là bản ghi do DataSplitter tạo, ghi **dòng nào thuộc train, dòng nào thuộc
+test**, kèm dataset/version nguồn và các tham số chia thực tế: target,
+strategy, tỷ lệ test, seed và cột nhóm/thời gian nếu có. Mã dòng là ID nội bộ,
+không trở thành feature. Bản ghi bất biến được lưu thành JSON artifact;
+tool trả `split_ref`, không gửi toàn bộ danh sách mã dòng cho LLM.
+
+Hai tập phải rời nhau, bao phủ đầu vào hợp lệ và tuân thủ cách chia đã chọn
+(nhóm/thời gian khi có). Không đủ điều kiện thì báo lỗi, không tự đổi strategy.
+Tạo split không tạo version mới và chưa bắt buộc xuất `train.csv/test.csv`.
+Schema lưu trữ nội bộ nằm ngoài phạm vi của hợp đồng tool.
+
+**Quy tắc dùng chung:**
+
+- Executor kiểm tra tham chiếu đúng dataset, lineage và quyền sử dụng;
+  candidate chỉ dùng trong run tạo ra nó. `target`, ID và cột được bảo vệ
+  lấy từ ngữ cảnh đã xác nhận; thiếu thông tin thì hỏi bổ sung.
+- Với UN-02 chuẩn bị train: split trước khi chọn preprocessing hoặc fit.
+  Chỉ dùng train để chọn/fit; test dùng cùng transformer, không fit lại hay
+  dùng để điều chỉnh phương pháp. Agent không có cờ ghi đè quy tắc này.
+  Transformer dùng lại phải được kiểm tra nguồn/schema; joblib chỉ nạp trong sandbox.
+- Operation không cần fit dùng cùng quy tắc trên hai tập. Chỉ được loại dòng
+  train và phải ghi lại mã dòng bị loại; giữ nguyên tập test.
+- Mỗi call chỉ thực hiện operation được yêu cầu, tạo một candidate chung
+  sau khi kiểm tra cả hai tập và schema/metadata. Một tập lỗi thì không trả
+  thành công một phần. Khi đọc train, dùng các mã dòng còn tồn tại trong snapshot.
+- Công bố candidate theo mục 5.2 của system design; current pointer ở version
+  cuối. Không tạo hai current version cho train/test, không bắt buộc CSV trung gian.
+
+**TransformOutput — dùng chung cho DataCleaner và FeatureGenerator:**
+
+| Trường | Kiểu | Nội dung |
+| --- | --- | --- |
+| `changes_ref` | ID artifact | Bảng thay đổi trước/sau, gồm mã dòng bị loại khi có. |
+| `recipe_ref` | ID artifact | Operation, tham số, phạm vi fit và thông tin tái lập thực tế. |
+| `transformer_ref` | ID artifact hoặc `null` | Bộ xử lý đã fit; `null` nếu operation không cần. |
+
+Candidate trả ở `ToolSuccess.candidate_version_ref`, không lặp trong `data`.
+Tool biến đổi phải trả candidate hợp lệ kể cả khi số giá trị thay đổi bằng 0;
+tool chỉ đọc, DataSplitter và DataExporter trả `candidate_version_ref=null`.
+Các artifact trả về phải có thật, đúng phạm vi và nằm trong `artifact_refs`.
+Không truyền DataFrame/Figure/transformer Python qua ToolResult; bảng lớn dùng
+`TableData` hoặc artifact.
+
+### 2.7. Danh mục input/output của 11 tool
+
+Danh mục dưới đây quy định tên trường, biến thể method/operation và giá trị
+mặc định. Chỉ đăng ký biến thể có hàm DS, test và giới hạn thực thi phù hợp.
+Biến thể chưa được hiện thực phải báo lỗi chưa hỗ trợ, không trả success mặc định.
+
+Quy ước chung:
+
+- Trường ghi `?` được phép bỏ qua; mặc định được ghi cụ thể. Chỉ các trường
+  khai báo nullable mới nhận `null`. Các trường khác là bắt buộc.
+- ID là chuỗi không rỗng/toàn khoảng trắng, tối đa 128 ký tự. Tên cột giữ nguyên
+  giá trị nguồn, phải tồn tại và không trùng trong danh sách yêu cầu.
+- Input và các model `parameters` từ chối trường ngoài khai báo.
+  `method/operation/chart_type` là discriminator chọn model cụ thể; không
+  nhận một `dict[str, object]` tự do ở biên Agent.
+- Bên trong Python, tool có thể chuyển model đã kiểm tra thành
+  `ProcessingStep.parameters` để gọi chữ ký hàm DS hiện có. Cách dùng dict
+  nội bộ đó không thay thế validation của tool input.
+- `metrics/warnings/artifact_refs/candidate_version_ref` vẫn ở envelope
+  `ToolSuccess`; bảng dưới mô tả riêng `data`. Lỗi dùng `ToolFailure`.
+- Tham số chỉ đúng kiểu chưa đủ chứng minh dữ liệu đáp ứng giả định thống kê,
+  chống leakage hoặc mục tiêu nghiệp vụ. Hàm DS/validator phải kiểm tra tiếp.
+
+| Tool | Input | Model `data` trả về |
+| --- | --- | --- |
+| `profile_data` | `DataSelection`; `target?: string\|null=null`. | `ProfileOutput`: `columns_ref`, `distribution_refs`, `class_distribution_ref`. |
+| `recommend_schema` | `DataSelection`. | `SchemaRecommendationOutput { recommendations_ref: ID }`. |
+| `test_statistics` | `DataSelection`; `method`, `columns`, `parameters` theo mục 2.7.1. | `StatisticsOutput { results_ref: ID }`. |
+| `detect_outliers` | `DataSelection`; `method`, `columns`, `parameters` theo mục 2.7.2. | `OutlierOutput { outliers_ref: ID }`. |
+| `visualize_data` | `DataSelection`; `chart_type`, `columns`, `group_by?: list[string]=[]`, `parameters` theo mục 2.7.3. | `VisualizationOutput { chart: ChartData }`; một call tạo một chart. |
+| `split_data` | `version_ref`; `strategy?: random\|stratified\|group\|time=stratified`; `test_size?: number=0.2`; `seed?: integer=42`; `group_column?: string\|null=null`; `time_column?: string\|null=null`. | `SplitOutput { split_ref: ID, strategy, seed: integer\|null, train_rows: integer, test_rows: integer }`. |
+| `clean_data` | `version_ref`; `split_ref?: ID\|null=null`; `operation`, `columns`, `parameters`; `transformer_ref?: ID\|null=null`. | `TransformOutput` ở mục 2.6. |
+| `engineer_features` | Cùng các trường với cleaning, discriminator/parameters theo mục 2.7.5. | `TransformOutput` ở mục 2.6. |
+| `compare_versions` | `before_ref: ID`, `after_ref: ID`. | `ComparisonOutput { differences_ref: ID }`. |
+| `execute_python` | `code: string`, `inputs: dict[alias, PythonInputRef]`, `output_kind: analysis\|transformation`. | `PythonAnalysisOutput\|PythonTransformOutput` theo mục 2.7.6. |
+| `export_results` | `version_ref: ID`; `handoff: cleaned\|train_test`; `split_ref?: ID\|null=null`; `artifact_refs?: list[ID]=[]`; `report_text?: string=""`. | `ExportOutput { artifacts: list[Artifact] }`. |
+
+`target` tùy chọn của profiling chỉ chọn cột để phân tích tỷ lệ lớp; không tự
+xác nhận/ghi đè target nghiệp vụ. DataSplitter lấy target đã xác nhận từ ngữ
+cảnh; với `group/time` phải có cột tương ứng đã xác nhận và không truyền cột
+của strategy khác. `0 < test_size < 1`, seed không âm. Splitter không fit
+preprocessing. Random/stratified dùng seed; group chọn ngẫu nhiên theo
+nhóm với seed và không chia lẻ nhóm để đạt tỷ lệ dòng. Với group, test_size là
+tỷ lệ nhóm dự kiến, còn tỷ lệ dòng thực phải ghi trong metrics. Time giữ thứ tự
+thời gian đã xác nhận và không dùng ngẫu nhiên, nên ghi `seed=null` trong output.
+
+`recommend_schema` trả bảng gồm `column/current_dtype/suggested_dtype/reason`;
+bằng chứng hoặc rủi ro bổ sung nằm trong bảng/warnings, không áp dụng chuyển kiểu.
+`outliers_ref` trỏ bảng mã dòng, cột, cờ và score/ngưỡng khi có; không xóa dòng.
+`differences_ref` mô tả schema, shape, missing, phân phối và thông tin mất đi của
+hai snapshot cùng dataset. Target dùng để so sánh được lấy từ metadata phù hợp.
+
+#### 2.7.1. StatisticalTester
+
+`parameters` là model ứng với `method`, kể cả khi chỉ chứa mặc định.
+Mọi tỷ lệ `alpha` thỏa `0 < alpha < 1`; mặc định 0.05.
+`nan_policy=omit` chỉ loại dòng thiếu khỏi phép tính đang xét, không sửa dataset;
+phải báo số dòng nguồn/được dùng và cảnh báo khi ảnh hưởng đến kết luận.
+
+| `method` | `columns` | Trường trong `parameters` |
+| --- | --- | --- |
+| `describe` | Ít nhất một cột. | `percentiles?: list[number]=[0.25,0.5,0.75]`; mỗi giá trị trong (0,1), tăng dần và không trùng. |
+| `pearson` | Đúng hai cột số. | `alternative?: two-sided\|less\|greater=two-sided`; `nan_policy?: omit\|raise=omit`; `alpha?: number=0.05`. |
+| `spearman` | Đúng hai cột số/thứ bậc phù hợp. | Cùng cấu trúc tham số với Pearson. |
+| `chi_square` | Đúng hai cột phân loại; tạo bảng tần suất chéo. | `correction?: boolean=true`; `nan_policy?: omit\|raise=omit`; `alpha?: number=0.05`. |
+| `welch_t` | `[value_column, group_column]`; cột giá trị là số, chọn đúng hai nhóm. | `groups: list[Scalar]` gồm hai nhãn khác nhau, không null; `alternative?: two-sided\|less\|greater=two-sided`; `nan_policy?: omit\|raise=omit`; `alpha?: number=0.05`. |
+
+Bảng kết quả có tên method, cột/nhóm được so sánh, số mẫu được dùng, statistic/
+coefficient và p-value khi áp dụng. Giả định, thiếu mẫu, hằng số, kiểu cột sai
+hoặc bảng tần suất không hợp lệ phải được DS kiểm tra và báo rõ. Không suy ra
+quan hệ nhân quả từ tương quan; không báo p-value cho method không có p-value.
+
+#### 2.7.2. OutlierDetector
+
+`columns` là danh sách cột số không rỗng. Không tự áp dụng kết quả phát hiện để
+loại dữ liệu; các hành động biến đổi phải là call DataCleaner riêng.
+
+| `method` | Model `parameters` |
+| --- | --- |
+| `iqr` | `factor?: number=1.5`, phải > 0. |
+| `zscore` | `threshold?: number=3.0`, phải > 0; `ddof?: 0\|1=0`. |
+| `isolation_forest` | `contamination?: auto\|number=auto`, số thuộc (0,0.5]; `n_estimators?: integer=100`, từ 1 đến 500; `seed?: integer=42`, không âm. |
+
+Output giữ mã dòng nội bộ; với Isolation Forest dùng nhiều cột, cờ/score là
+theo vector dòng, không giả thành một ngưỡng IQR của từng cột. Số outlier,
+tỷ lệ và tham số thực dùng được ghi trong metrics/recipe phù hợp. Việc thực thi
+phải tuân thủ các mặc định, giới hạn estimator và ngân sách sandbox;
+khả năng đáp ứng phải được kiểm chứng bằng kiểm thử tài nguyên.
+
+#### 2.7.3. Visualization
+
+`columns` không trùng; `group_by` tối đa một cột cho V1. Không có
+`chart_type` tùy ý hoặc code vẽ trong trường parameters. Các trường sampling
+chỉ xuất hiện ở model chart tương ứng, không tự lấy mẫu mà thiếu metadata.
+
+| `chart_type` | Cột / tham số riêng |
+| --- | --- |
+| `histogram` | Một cột số; `bins?: integer=30` (1..200); `normalization?: count\|percent=count`. |
+| `box`, `violin` | Một cột số; `points?: none\|outliers=outliers`. |
+| `scatter` | Đúng hai cột `[x,y]`; `max_points?: integer=5000` (1..5000); `seed?: integer=42`. |
+| `bar` | `aggregation?: count\|sum\|mean=count`; count nhận một cột nhóm, sum/mean nhận `[category,value]`; `top_k?: integer=20` (1..100); `include_other?: boolean=true`. |
+| `line` | Đúng hai cột `[x,y]`; `aggregation?: none\|sum\|mean=none`; `time_unit?: day\|week\|month\|null=null`. X được sắp tăng dần; time_unit chỉ dùng với cột thời gian và aggregation phù hợp. |
+| `heatmap` | `kind: correlation\|missing`; correlation nhận 2..30 cột số, `method?: pearson\|spearman=pearson`; missing nhận 1..30 cột và `max_rows?: integer=1000` (1..1000), `seed?: integer=42`. Không truyền tham số của nhánh kia. |
+| `scatter_matrix` | 2..10 cột số; `max_points?: integer=2000` (1..2000); `seed?: integer=42`. |
+
+Nếu lấy mẫu vì vượt số điểm/dòng thì dùng seed đã ghi nhận, lưu rõ số dòng
+nguồn/được dùng trong `sampling`. Tổng hợp histogram/bar/line và gộp nhóm
+Other phải ghi trong `aggregation`; không gọi tổng hợp là sampling.
+Tool lưu figure JSON và PNG/SVG thực đã kiểm tra, rồi trả `ChartData` có
+tham chiếu. Nhiều biểu đồ cần nhiều call, tập hợp vào `RunResult.charts`.
+Giới hạn chart/điểm trên áp dụng cho V1; không biểu thị kết quả benchmark hiệu năng.
+
+#### 2.7.4. DataCleaner
+
+`columns` là danh sách không rỗng. Target/ID không được sửa như feature.
+Mỗi call có một `operation` và một model parameters tương ứng:
+
+| `operation` | Model `parameters` |
+| --- | --- |
+| `drop_duplicates` | So trùng theo `columns`; `keep?: first\|last=first`. Không tự gộp các dòng có nhãn mâu thuẫn. |
+| `fill_missing` | `strategy: mean\|median\|most_frequent\|constant`; chỉ constant có trường `value: Scalar` khác null. Mean/median yêu cầu cột số. |
+| `convert_dtype` | `dtype: integer\|number\|string\|boolean\|datetime`; `datetime_format?: string\|null=null` chỉ dùng cho datetime. Giá trị không chuyển được báo lỗi, không âm thầm đổi thành missing. |
+| `handle_outliers` | `action: clip\|drop_rows`; `method: iqr\|zscore`; IQR có `factor?: number=1.5` > 0, Z-score có `threshold?: number=3.0` > 0. |
+
+Mean/median/most_frequent và ngưỡng outlier cần học tham số: phải có split hợp
+lệ hoặc transformer đã fit được phép reuse, tuân theo mục 2.6. Constant và
+chuyển kiểu không tự học thống kê. Cột dùng để nhận diện trùng có thể được đọc
+theo ngữ cảnh, nhưng không sửa ID/target hoặc tự quyết định bỏ nhãn mâu thuẫn.
+Sau split, operation loại dòng không được loại test. Mã dòng bị loại, số ô/
+dòng/cột thay đổi và điều kiện không đạt được lưu trong changes/metrics/warnings.
+
+#### 2.7.5. FeatureGenerator
+
+Dùng cùng tham chiếu/split/transformer như DataCleaner. Không nhận chuỗi biểu
+thức Python tùy ý; nhu cầu ngoài các biến thể đã đăng ký đi qua PythonExecutor
+với quyền và sandbox tương ứng.
+
+| `operation` | Model `parameters` |
+| --- | --- |
+| `one_hot` | `handle_unknown?: ignore\|error=ignore`; `drop?: none\|first\|if_binary=none`. Danh mục và tên feature học từ train. |
+| `ordinal` | `categories: dict[column,list[Scalar]]` khai báo đủ các cột và thứ tự đã xác nhận; `handle_unknown?: error\|use_encoded_value=error`; chỉ nhánh use_encoded_value có `unknown_value: integer` không trùng mã category. |
+| `scale` | `method: standard\|min_max\|robust`. Standard: `with_mean?: boolean=true`, `with_std?: boolean=true`. Min-max: `feature_range?: [number,number]=[0,1]`, min < max. Robust: `quantile_range?: [number,number]=[25,75]`, 0 < low < high < 100; `with_centering?: boolean=true`, `with_scaling?: boolean=true`. |
+| `log_transform` | `base?: e\|10=e`; `offset?: number=0`. Mọi giá trị sau cộng offset phải > 0; không tự tìm offset từ test. |
+| `binning` | `strategy: uniform\|quantile`; `n_bins?: integer=5` (2..20). Trả mã bin; biên bin được fit trên train và lưu trong transformer. |
+| `numeric_feature` | Đúng hai cột; `formula: sum\|difference\|product\|ratio`; `output_column: string`; chỉ ratio có `zero_policy?: error\|missing=error`. |
+| `datetime_features` | Cột datetime; `components: list[year\|month\|day\|day_of_week\|is_weekend]` không rỗng/trùng; `drop_original?: boolean=false`. |
+
+Tên feature sinh ra phải xác định được từ recipe, không ghi đè cột đã có và
+không dùng target/ID làm feature. Encoding/scaling/binning phải giữ tên/thứ tự
+feature giữa train và test; chính sách category mới được ghi rõ. Một-hot nhiều
+category có thể vượt số cột đầu vào: phải kiểm tra tài nguyên/output thực tế,
+không tự coi giới hạn 100 cột CSV đầu vào là giới hạn feature sau biến đổi.
+
+#### 2.7.6. PythonExecutor
+
+`inputs` ánh xạ alias Python hợp lệ sang một trong hai model:
+`DatasetBinding { kind: dataset, version_ref, split_ref?, partition? }`
+(dùng quy tắc DataSelection), hoặc
+`ArtifactBinding { kind: artifact, artifact_ref }`.
+Alias khớp `[A-Za-z_][A-Za-z0-9_]{0,63}`, không là keyword Python, không bắt đầu
+bằng `__` và không ghi đè tên do runner dành riêng. Alias không phải đường dẫn.
+Artifact phải thuộc phạm vi được phép và chỉ được nạp trong sandbox theo loại
+đã kiểm tra.
+
+`output_kind` không cấp thêm quyền. Nhánh transformation chỉ được dùng khi
+context có mode preparation và capability transform_data. Không có trường
+request cho phép tắt validator, sửa database, chọn thư mục host hoặc nâng quyền.
+
+| Output phân biệt bằng `kind` | Trường trong `data` |
+| --- | --- |
+| `PythonAnalysisOutput`, kind=`analysis` | `text: string`; `tables: list[TableData]`; `charts: list[ChartData]`; `artifacts: list[Artifact]`. Không có phần tử thì dùng `[]`; candidate chung bằng null. |
+| `PythonTransformOutput`, kind=`transformation` | `changes_ref: ID`; `recipe_ref: ID`; `transformer_ref: ID\|null`. Candidate chung bắt buộc có và qua kiểm tra tương đương tool biến đổi. |
+
+Sandbox có thể tạo DataFrame/Figure/file, nhưng runner/validator chuyển chúng
+thành các schema/reference này trước khi trả ToolSuccess. Code không tự cấp
+artifact/version ID hoặc commit version. Output kind thực phải khớp yêu cầu.
+AST, thư viện, CPU/RAM, timeout, stdout/output và số lần retry giữ theo giới
+hạn system-design; stderr/secret/đường dẫn host không được trả thô.
+
+#### 2.7.7. DataExporter và quy tắc bàn giao
+
+- `handoff=cleaned`: xuất CSV đã xử lý; không tự gắn nhãn ready cho mọi mô hình.
+- `handoff=train_test`: bắt buộc có split tương thích; xuất đúng train/test từ
+  version được chọn và manifest, không chia lại hoặc fit lại khi export.
+- Bộ bàn giao theo mục đích gồm CSV, `report.md`, `recipe.json`, `pipeline.py`,
+  schema/nhãn (`schema.json`) và `preprocessor.joblib` khi có bộ xử lý
+  đã fit. Report kèm ảnh chart khi có. Không tạo transformer giả cho operation
+  không cần fit; ghi rõ thành phần không áp dụng.
+- `report_text` là phần giải thích bổ sung; các số liệu, thao tác, tham số và
+  điều kiện bàn giao phải đối chiếu metadata/metrics đã xác thực.
+- Output `artifacts` chỉ chứa file thật đã kiểm tra. Common `artifact_refs`
+  chứa ID của các artifact output. Các file train/test có cùng
+  `dataset_version_id`; khác `artifact_id/filename`.
+- DataExporter chỉ đóng gói và tạo artifact; không tự cleaning/feature engineering,
+  commit version hoặc tự quyết định readiness. Finalizer/validator chịu trách
+  nhiệm công bố dữ liệu và trạng thái cuối.
+- Version trung gian có thể chỉ có dữ liệu làm việc và recipe/metadata cần thiết.
+  Không bắt buộc chạy DataExporter hoặc tạo CSV ở từng bước.
+
+#### 2.7.8. Ví dụ lời gọi và kết quả
+
+Các ID và số liệu dưới đây là dữ liệu minh họa, không phải kết quả thực nghiệm.
+Trước khi nghiệm thu, bên DS phải cung cấp fixture có đáp án và kiểm chứng
+các biến thể trong danh mục.
+
+Lời gọi OutlierDetector; context được hệ thống truyền riêng:
+
+```json
+{
+  "version_ref": "version-001",
+  "split_ref": null,
+  "partition": "all",
+  "method": "iqr",
+  "columns": ["income"],
+  "parameters": {"factor": 1.5}
+}
+```
+
+Kết quả DataSplitter minh họa với 10 dòng, train 8/test 2:
+
+```json
+{
+  "tool_name": "split_data",
+  "tool_call_id": "call-001",
+  "operation_id": "operation-001",
+  "status": "success",
+  "data": {
+    "split_ref": "artifact-split-001",
+    "strategy": "stratified",
+    "seed": 42,
+    "train_rows": 8,
+    "test_rows": 2
+  },
+  "metrics": {"overlap_rows": 0},
+  "warnings": [],
+  "artifact_refs": ["artifact-split-001"],
+  "candidate_version_ref": null
+}
+```
+
+Lời gọi FeatureGenerator fit/reuse nội bộ theo split; Agent không truyền fit
+hoặc target để thay đổi các ràng buộc:
+
+```json
+{
+  "version_ref": "version-001",
+  "split_ref": "artifact-split-001",
+  "operation": "scale",
+  "columns": ["income"],
+  "parameters": {
+    "method": "standard",
+    "with_mean": true,
+    "with_std": true
+  },
+  "transformer_ref": null
+}
+```
+
+Ví dụ lỗi dùng cùng envelope cho mọi tool; không đính kèm output thành công:
+
+```json
+{
+  "tool_name": "engineer_features",
+  "tool_call_id": "call-002",
+  "operation_id": "operation-002",
+  "status": "error",
+  "error": {
+    "code": "INVALID_REFERENCE",
+    "message": "Tham chiếu dữ liệu không thuộc phạm vi được phép.",
+    "retryable": false
+  }
+}
+```
 
 ## 3. Định dạng kết quả
 
@@ -533,8 +890,8 @@ class Artifact(BaseModel):
 
 Artifact mô tả CSV, bảng, figure JSON, báo cáo, recipe, pipeline, transformer
 hoặc ảnh đã lưu và được xác thực. Không trả đường dẫn host. Transformer/joblib
-chỉ được nạp trong sandbox. Danh sách giá trị `kind` cụ thể sẽ được chốt cùng
-schema artifact khi triển khai.
+chỉ được nạp trong sandbox. `kind` là chuỗi mô tả loại artifact, không phải
+enum đóng; ví dụ giá trị được trình bày tại mục 4.8.5.
 
 ### 3.4. Nội dung tổng hợp
 
@@ -608,11 +965,11 @@ class RunResponse(BaseModel):
 - UN-01 dùng `readiness="not_applicable"`, `output_version_id=None`; phân tích và
   tạo chart/report không tạo phiên bản dữ liệu đã biến đổi.
 - UN-02 có thể `succeeded` với `readiness="needs_attention"` khi xử lý hợp lệ
-  nhưng dữ liệu còn hạn chế. Chỉ báo `ready` khi các tiêu chí đã chốt đều đạt.
+  nhưng dữ liệu còn hạn chế. Chỉ báo `ready` khi mọi tiêu chí bàn giao áp dụng đều đạt.
 - Run nhập CSV thành công công bố version đầu tiên trong `output_version_id`,
   `input_version_id=None` và `readiness="not_applicable"`.
 
-Các schema này chốt hình dạng kết quả. Endpoint, HTTP status và sự kiện SSE
+Các schema này quy định hình dạng kết quả. Endpoint, HTTP status và sự kiện SSE
 cập nhật tiến độ nằm trong phần 4.
 
 ## 4. API Contract
@@ -622,10 +979,10 @@ API nhận yêu cầu người dùng và quản lý vòng đời tác vụ. Ch�
 bên trong loop qua `execute()`, không có endpoint HTTP riêng cho từng tool.
 Upload, theo dõi, bổ sung thông tin, hủy, version và download là các API hỗ trợ.
 
-Phần này ghi hợp đồng đã thống nhất để triển khai; chưa xác nhận các endpoint
-nghiệp vụ đã tồn tại trong code. Schema chi tiết của metadata session/dataset,
-danh sách version và tham số phân trang sẽ được chốt trước khi triển khai phần
-tương ứng.
+Phần này quy định endpoint, request/response và hành vi API. Metadata
+session/dataset/import run của SYS-03 tuân theo nguồn OpenAPI được dẫn ở đầu
+tài liệu. Danh sách version và quy tắc phân trang được quy định tại mục 4.8.
+Việc triển khai endpoint phải được kiểm chứng độc lập với đặc tả.
 
 ### 4.1. Quy ước giao tiếp
 
@@ -812,7 +1169,243 @@ Schema nghiệp vụ phải được đưa vào OpenAPI khi triển khai, không
 health. Frontend/backend dùng JSON Schema và kiểu TypeScript được sinh vào
 `packages/contracts`, không tự viết lại DTO cùng ý nghĩa.
 
-`scripts/export_openapi.py` và `scripts/generate_contracts.mjs` là điểm xuất
-schema/sinh kiểu hiện có cần hoàn thiện hoặc kiểm tra khi triển khai SYS-01.
+`scripts/export_openapi.py` và `scripts/generate_contracts.mjs` thực hiện xuất
+schema và sinh kiểu. Kết quả sinh phải được kiểm tra tính tương thích với hợp đồng.
 Thay đổi hợp đồng phải cập nhật schema, ví dụ và kiểm tra liên quan trước khi
 phần gọi tích hợp. Việc thêm một tool nội bộ không tự yêu cầu thêm endpoint HTTP.
+
+### 4.8. Danh sách version, CSV và train/test artifact
+
+Phần này quy định cách liệt kê version, tham chiếu CSV và quản lý artifact
+train/test. CSV trung gian không bắt buộc; train/test dùng chung version.
+
+#### 4.8.1. Request, thứ tự và phân trang
+
+`GET /datasets/{dataset_id}/versions?offset=0&limit=20` trả HTTP 200 với
+`VersionListResponse`. Query chỉ có:
+
+| Trường | Kiểu | Mặc định / ràng buộc |
+| --- | --- | --- |
+| `offset` | integer | 0; không âm. |
+| `limit` | integer | 20; từ 1 đến 100. |
+
+- Trả mọi version **đã công bố**, kể cả version trung gian đã được commit khi
+  finalize; không trả candidate/staging chưa công bố. Không bắt buộc có CSV.
+- Thứ tự `version_number DESC`. Số này được server cấp tăng dần trong dataset,
+  không tái sử dụng sau restore và không suy ra bằng cách phân tích chuỗi ID.
+- `total` chỉ đếm version; CSV gốc không phải version 0 và không nằm trong items.
+  Offset vượt tổng số version trả items rỗng, vẫn giữ metadata của response.
+- Đọc current pointer, revision, tổng số và items trên một snapshot database
+  nhất quán. Nếu revision khác giữa các lần phân trang, client tải lại từ đầu
+  để tránh gộp các trang thuộc hai trạng thái. GET không thay đổi revision.
+- Dataset không tồn tại/không thuộc phạm vi truy cập trả 404. Dataset chưa nhập
+  hợp lệ/chưa có version đầu tiên trả 409 `DATASET_NOT_READY`. Query không hợp
+  lệ trả 422 theo `APIErrorResponse`.
+
+#### 4.8.2. Response và metadata version
+
+**VersionListResponse:**
+
+| Trường | Kiểu | Nội dung |
+| --- | --- | --- |
+| `dataset_id` | ID | Dataset được truy vấn. |
+| `current_version_id` | ID | Version hiện hành, không null vì API này yêu cầu dataset đã sẵn sàng. |
+| `revision` | integer >= 0 | Revision đọc cùng snapshot với danh sách. |
+| `original_artifact` | `Artifact` | CSV upload nguyên bản; metadata liên kết với run nhập và version đầu tiên. |
+| `items` | list[`VersionSummary`] | Các version của trang hiện tại. |
+| `total` | integer >= 1 | Tổng số version đã công bố; có thể lớn hơn độ dài items. |
+| `offset` | integer >= 0 | Offset đã áp dụng. |
+| `limit` | integer 1..100 | Limit đã áp dụng. |
+
+**VersionSummary:**
+
+| Trường | Kiểu | Nội dung |
+| --- | --- | --- |
+| `version_id` | ID | Định danh version bất biến. |
+| `parent_version_id` | ID hoặc `null` | Version cha; null cho version nhập đầu tiên. |
+| `version_number` | integer >= 1 | Số hiển thị v1, v2... trong dataset. |
+| `created_at` | datetime UTC ISO 8601 | Thời điểm công bố; ví dụ `2026-11-24T08:30:00Z`. |
+| `created_by_run_id` | ID | Run tạo version; restore không thay giá trị này. |
+| `summary` | string | Mô tả ngắn dựa trên operation/recipe đã thực hiện. |
+| `row_count`, `column_count` | integer >= 0 | Shape của toàn bộ snapshot version, không phải số dòng của từng CSV split. |
+| `csv_artifact` | `Artifact\|null` | CSV toàn bộ snapshot nếu đã xuất; null nếu chưa có file. |
+
+Không trả `is_current` trùng lặp: client đối chiếu version_id với
+current_version_id. Revision là bộ đếm kiểm soát cập nhật dataset, không phải
+version_number. Một transaction có thể công bố nhiều version trung gian và
+chỉ đổi current pointer đến version cuối.
+
+#### 4.8.3. Quy tắc file và download
+
+- `original_artifact` luôn là file CSV gốc nguyên trạng sau khi nhập hợp lệ.
+  CSV xuất lại từ Parquet có thể khác bytes do định dạng/serialization, nên
+  không thay original bằng file xuất lại.
+- `csv_artifact=null` nghĩa là chưa có CSV toàn bộ snapshot; client không dựng
+  URL từ version_id, không giả có file và hiển thị rõ chưa có bản CSV đã xuất.
+- Manifest split có thể tồn tại khi chưa xuất CSV train/test. Không cần tạo
+  CSV ở mỗi bước; manifest không phải data version hoặc CSV bàn giao.
+- Train/test nằm trong `RunResult.artifacts` và `ExportOutput.artifacts` của
+  lần bàn giao. VersionSummary không có hai version con hoặc một cặp file
+  split duy nhất: cùng một version có thể được dùng trong nhiều run/split khác
+  nhau. Run/split cụ thể phải được giữ rõ khi xem hoặc tải bộ train/test.
+- Nếu chỉ bàn giao train/test thì csv_artifact toàn bộ có thể null dù hai file
+  train/test đã tồn tại trong kết quả run. Không gán train.csv vào csv_artifact
+  toàn bộ version vì số dòng/phạm vi dữ liệu khác nhau.
+- Mọi CSV của cùng bộ train/test dùng cùng dataset_version_id bằng version
+  được export, nhưng có artifact_id/filename riêng. CSV toàn bộ, nếu có, cũng
+  phải gắn đúng version. Run tạo file export có thể khác run tạo version; không
+  suy ra quyền sở hữu hoặc quan hệ chỉ bằng filename.
+- Tên file, MIME, bytes, hash và download_url dùng model Artifact ở mục 3.3.
+  Download qua `/artifacts/{artifact_id}` sau kiểm tra quyền/quan hệ. Không trả
+  đường dẫn host và không trả link cho file chưa tồn tại.
+- Report, recipe, pipeline, transformer và hình chart vẫn nằm trong artifact
+  của run tương ứng. Danh sách version không lặp lại toàn bộ RunResult.
+- Metadata/hash/operation/recipe đầy đủ để tái lập vẫn phải được lưu theo
+  system-design. VersionSummary là projection để liệt kê, không thay thế metadata
+  lưu trữ. API preview của version lịch sử nằm ngoài phạm vi mục này;
+  không thay đổi ý nghĩa của DatasetResponse để phục vụ preview lịch sử.
+
+#### 4.8.4. Restore và lineage
+
+`POST /datasets/{dataset_id}/restore` vẫn nhận `RestoreVersionRequest` ở mục 4.3.
+Response HTTP 200 dùng model `RestoreVersionResponse` với:
+
+```json
+{
+  "dataset_id": "dataset-001",
+  "current_version_id": "version-001",
+  "revision": 3
+}
+```
+
+Version phải đã công bố và thuộc đúng dataset. Revision không khớp trả 409.
+Restore chỉ đổi current_version_id và tăng revision; không tạo version sao
+chép, sửa file cũ, fit lại preprocessing hoặc xóa nhánh. Ví dụ sau khi có v3,
+restore v1 rồi biến đổi tiếp tạo v4 có parent v1; v2/v3 vẫn được liệt kê.
+
+#### 4.8.5. Ví dụ response
+
+Ví dụ minh họa: v1 được nhập trước; một run công bố v2/v3 trong cùng transaction
+và đặt current pointer ở v3, nên version_number=3 nhưng revision=2. Bảng có
+3.600 dòng, split train 2.880/test 720. Các hash/số byte là giá trị mẫu để thể
+hiện cấu trúc, không phải bằng chứng file thực. Trang này chỉ lấy version mới
+nhất, không phải danh sách đầy đủ.
+
+```json
+{
+  "dataset_id": "dataset-001",
+  "current_version_id": "version-003",
+  "revision": 2,
+  "original_artifact": {
+    "artifact_id": "artifact-original-001",
+    "run_id": "run-import-001",
+    "dataset_version_id": "version-001",
+    "kind": "dataset_original",
+    "filename": "customer_churn.csv",
+    "mime_type": "text/csv",
+    "size_bytes": 3200000,
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "download_url": "/api/v1/artifacts/artifact-original-001"
+  },
+  "items": [
+    {
+      "version_id": "version-003",
+      "parent_version_id": "version-002",
+      "version_number": 3,
+      "created_at": "2026-11-24T08:30:00Z",
+      "created_by_run_id": "run-prepare-001",
+      "summary": "Hoàn tất encoding sau bước chuẩn hóa số",
+      "row_count": 3600,
+      "column_count": 20,
+      "csv_artifact": null
+    }
+  ],
+  "total": 3,
+  "offset": 0,
+  "limit": 1
+}
+```
+
+Một VersionSummary trung gian đã công bố nhưng chưa xuất CSV:
+
+```json
+{
+  "version_id": "version-002",
+  "parent_version_id": "version-001",
+  "version_number": 2,
+  "created_at": "2026-11-24T08:30:00Z",
+  "created_by_run_id": "run-prepare-001",
+  "summary": "Chuẩn hóa cột income bằng tham số fit trên train",
+  "row_count": 3600,
+  "column_count": 12,
+  "csv_artifact": null
+}
+```
+
+Hai file thuộc `RunResult.artifacts` của run chuẩn bị ở ví dụ trên (trích riêng
+mảng artifact, không phải một VersionListResponse khác):
+
+```json
+[
+  {
+    "artifact_id": "artifact-train-001",
+    "run_id": "run-prepare-001",
+    "dataset_version_id": "version-003",
+    "kind": "dataset_train",
+    "filename": "train.csv",
+    "mime_type": "text/csv",
+    "size_bytes": 2500000,
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "download_url": "/api/v1/artifacts/artifact-train-001"
+  },
+  {
+    "artifact_id": "artifact-test-001",
+    "run_id": "run-prepare-001",
+    "dataset_version_id": "version-003",
+    "kind": "dataset_test",
+    "filename": "test.csv",
+    "mime_type": "text/csv",
+    "size_bytes": 650000,
+    "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "download_url": "/api/v1/artifacts/artifact-test-001"
+  }
+]
+```
+
+Row_count của version là 3.600; train 2.880/test 720 được ghi từ kết quả thực
+trong metrics/report của run. DataSplitter báo shape tại lúc split; nếu operation
+sau đó được phép loại dòng train thì báo cáo/export phải dùng số dòng thực tế
+sau biến đổi và giữ nguyên toàn bộ mã dòng test.
+
+Các giá trị `kind` trong ví dụ gồm `dataset_original`, `dataset_train` và
+`dataset_test`. Đây không phải danh sách đầy đủ; `Artifact.kind` vẫn có kiểu
+string, không phải enum đóng.
+
+### 4.9. Yêu cầu triển khai, tương thích và kiểm chứng
+
+Các thành phần triển khai phải đáp ứng những yêu cầu sau:
+
+1. Hàm DS và lớp tool phải tuân thủ method/operation, ràng buộc dữ liệu,
+   tham số/mặc định và cấu trúc output trong hợp đồng. Mỗi biến thể phải có
+   fixture với đáp án; biến thể chưa được hiện thực phải báo chưa hỗ trợ.
+2. API danh sách version phải được kiểm thử theo VersionListResponse/
+   VersionSummary, quy tắc offset/limit, lỗi dataset chưa sẵn sàng và trường
+   hợp CSV chưa được xuất.
+3. DataSelection, manifest và candidate chung phải bảo toàn mã dòng ngoài
+   thao tác được phép, giữ nguyên test và target/ID; cùng transformer được
+   áp dụng cho hai tập, không fit lại trên test.
+4. Giới hạn số feature đầu ra sau encoding phải được xác định bằng phép đo
+   tài nguyên; tài liệu này không quy định một con số cụ thể. Giới hạn 100 cột
+   CSV chỉ áp dụng cho đầu vào. Nếu tái sử dụng DatasetResponse SYS-03 cho
+   version có hơn 100 feature, phải cập nhật hợp đồng/schema output tương ứng;
+   không nới giới hạn upload hoặc bỏ validation frontend/backend.
+5. Pydantic/registry, OpenAPI và kiểu TypeScript phải đồng bộ với hợp đồng.
+   Kiểm thử phải bao gồm shape hợp lệ/sai, discriminator, pending/candidate
+   chưa công bố, snapshot phân trang, restore revision, train/test artifact
+   và các bất biến fit/transform.
+6. API preview của version lịch sử và metadata chi tiết nằm ngoài phạm vi
+   tài liệu này. Request/response phải được đặc tả trước khi triển khai các API đó.
+7. Khi đưa nội dung artifact vào ngữ cảnh Agent, phải giới hạn preview/bằng
+   chứng, kiểm tra quyền truy cập và nguồn version, đồng thời tuân thủ ngân
+   sách token. ID không thay thế nội dung: không suy đoán số liệu từ ID/tên
+   file hoặc tự nạp toàn bộ CSV/bảng lớn vào prompt.

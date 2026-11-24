@@ -52,6 +52,5306 @@
         },
         "type": "object",
         "title": "HealthResponse"
+      },
+      "APIErrorResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "request_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "error": {
+            "$ref": "#/components/schemas/ToolError"
+          }
+        },
+        "required": [
+          "request_id",
+          "error"
+        ],
+        "title": "APIErrorResponse",
+        "type": "object"
+      },
+      "ArithmeticParameters": {
+        "additionalProperties": false,
+        "properties": {
+          "formula": {
+            "enum": [
+              "sum",
+              "difference",
+              "product"
+            ],
+            "title": "Formula",
+            "type": "string"
+          },
+          "output_column": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Output Column",
+            "type": "string"
+          }
+        },
+        "required": [
+          "formula",
+          "output_column"
+        ],
+        "title": "ArithmeticParameters",
+        "type": "object"
+      },
+      "Artifact": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Artifact Id",
+            "type": "string"
+          },
+          "run_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "dataset_version_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Dataset Version Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "filename": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Filename",
+            "type": "string"
+          },
+          "mime_type": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Mime Type",
+            "type": "string"
+          },
+          "size_bytes": {
+            "minimum": 0,
+            "title": "Size Bytes",
+            "type": "integer"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "download_url": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Download Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "artifact_id",
+          "run_id",
+          "dataset_version_id",
+          "kind",
+          "filename",
+          "mime_type",
+          "size_bytes",
+          "sha256",
+          "download_url"
+        ],
+        "title": "Artifact",
+        "type": "object"
+      },
+      "ArtifactBinding": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "artifact",
+            "title": "Kind",
+            "type": "string"
+          },
+          "artifact_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Artifact Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "artifact_ref"
+        ],
+        "title": "ArtifactBinding",
+        "type": "object"
+      },
+      "ArtifactReadyEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "event_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Event Id",
+            "type": "string"
+          },
+          "run_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "type": {
+            "const": "artifact_ready",
+            "title": "Type",
+            "type": "string"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/Artifact"
+          }
+        },
+        "required": [
+          "event_id",
+          "run_id",
+          "type",
+          "payload"
+        ],
+        "title": "ArtifactReadyEvent",
+        "type": "object"
+      },
+      "BarInput": {
+        "additionalProperties": false,
+        "properties": {
+          "version_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Version Ref",
+            "type": "string"
+          },
+          "split_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Split Ref"
+          },
+          "partition": {
+            "default": "all",
+            "enum": [
+              "all",
+              "train",
+              "test"
+            ],
+            "title": "Partition",
+            "type": "string"
+          },
+          "columns": {
+            "items": {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Columns",
+            "type": "array"
+          },
+          "group_by": {
+            "items": {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "maxItems": 1,
+            "title": "Group By",
+            "type": "array"
+          },
+          "chart_type": {
+            "const": "bar",
+            "title": "Chart Type",
+            "type": "string"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/BarParameters"
+          }
+        },
+        "required": [
+          "version_ref",
+          "columns",
+          "chart_type",
+          "parameters"
+        ],
+        "title": "BarInput",
+        "type": "object"
+      },
+      "BarParameters": {
+        "additionalProperties": false,
+        "properties": {
+          "aggregation": {
+            "default": "count",
+            "enum": [
+              "count",
+              "sum",
+              "mean"
+            ],
+            "title": "Aggregation",
+            "type": "string"
+          },
+          "top_k": {
+            "default": 20,
+            "maximum": 100,
+            "minimum": 1,
+            "title": "Top K",
+            "type": "integer"
+          },
+          "include_other": {
+            "default": true,
+            "title": "Include Other",
+            "type": "boolean"
+          }
+        },
+        "title": "BarParameters",
+        "type": "object"
+      },
+      "BinningInput": {
+        "additionalProperties": false,
+        "properties": {
+          "version_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Version Ref",
+            "type": "string"
+          },
+          "split_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Split Ref"
+          },
+          "columns": {
+            "items": {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Columns",
+            "type": "array"
+          },
+          "transformer_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Transformer Ref"
+          },
+          "operation": {
+            "const": "binning",
+            "title": "Operation",
+            "type": "string"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/BinningParameters"
+          }
+        },
+        "required": [
+          "version_ref",
+          "columns",
+          "operation",
+          "parameters"
+        ],
+        "title": "BinningInput",
+        "type": "object"
+      },
+      "BinningParameters": {
+        "additionalProperties": false,
+        "properties": {
+          "strategy": {
+            "enum": [
+              "uniform",
+              "quantile"
+            ],
+            "title": "Strategy",
+            "type": "string"
+          },
+          "n_bins": {
+            "default": 5,
+            "maximum": 20,
+            "minimum": 2,
+            "title": "N Bins",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "strategy"
+        ],
+        "title": "BinningParameters",
+        "type": "object"
+      },
+      "BoxInput": {
+        "additionalProperties": false,
+        "properties": {
+          "version_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Version Ref",
+            "type": "string"
+          },
+          "split_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Split Ref"
+          },
+          "partition": {
+            "default": "all",
+            "enum": [
+              "all",
+              "train",
+              "test"
+            ],
+            "title": "Partition",
+            "type": "string"
+          },
+          "columns": {
+            "items": {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "maxItems": 1,
+            "minItems": 1,
+            "title": "Columns",
+            "type": "array"
+          },
+          "group_by": {
+            "items": {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "maxItems": 1,
+            "title": "Group By",
+            "type": "array"
+          },
+          "chart_type": {
+            "enum": [
+              "box",
+              "violin"
+            ],
+            "title": "Chart Type",
+            "type": "string"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/BoxParameters"
+          }
+        },
+        "required": [
+          "version_ref",
+          "columns",
+          "chart_type",
+          "parameters"
+        ],
+        "title": "BoxInput",
+        "type": "object"
+      },
+      "BoxParameters": {
+        "additionalProperties": false,
+        "properties": {
+          "points": {
+            "default": "outliers",
+            "enum": [
+              "none",
+              "outliers"
+            ],
+            "title": "Points",
+            "type": "string"
+          }
+        },
+        "title": "BoxParameters",
+        "type": "object"
+      },
+      "ChartData": {
+        "additionalProperties": false,
+        "properties": {
+          "chart_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Chart Id",
+            "type": "string"
+          },
+          "dataset_version_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Dataset Version Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "columns": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "group_by": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Group By",
+            "type": "array"
+          },
+          "figure_json_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Figure Json Ref",
+            "type": "string"
+          },
+          "image_artifact_ids": {
+            "items": {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "title": "Image Artifact Ids",
+            "type": "array"
+          },
+          "sampling": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Sampling",
+            "type": "object"
+          },
+          "aggregation": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Aggregation",
+            "type": "object"
+          }
+        },
+        "required": [
+          "chart_id",
+          "dataset_version_id",
+          "title",
+          "summary",
+          "columns",
+          "group_by",
+          "figure_json_ref",
+          "image_artifact_ids",
+          "sampling",
+          "aggregation"
+        ],
+        "title": "ChartData",
+        "type": "object"
+      },
+      "ChartReadyEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "event_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Event Id",
+            "type": "string"
+          },
+          "run_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "type": {
+            "const": "chart_ready",
+            "title": "Type",
+            "type": "string"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/ChartData"
+          }
+        },
+        "required": [
+          "event_id",
+          "run_id",
+          "type",
+          "payload"
+        ],
+        "title": "ChartReadyEvent",
+        "type": "object"
+      },
+      "ChiSquareInput": {
+        "additionalProperties": false,
+        "properties": {
+          "version_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Version Ref",
+            "type": "string"
+          },
+          "split_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Split Ref"
+          },
+          "partition": {
+            "default": "all",
+            "enum": [
+              "all",
+              "train",
+              "test"
+            ],
+            "title": "Partition",
+            "type": "string"
+          },
+          "method": {
+            "const": "chi_square",
+            "title": "Method",
+            "type": "string"
+          },
+          "columns": {
+            "items": {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Columns",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/ChiSquareParameters"
+          }
+        },
+        "required": [
+          "version_ref",
+          "method",
+          "columns",
+          "parameters"
+        ],
+        "title": "ChiSquareInput",
+        "type": "object"
+      },
+      "ChiSquareParameters": {
+        "additionalProperties": false,
+        "properties": {
+          "nan_policy": {
+            "default": "omit",
+            "enum": [
+              "omit",
+              "raise"
+            ],
+            "title": "Nan Policy",
+            "type": "string"
+          },
+          "alpha": {
+            "default": 0.05,
+            "exclusiveMaximum": 1,
+            "exclusiveMinimum": 0,
+            "title": "Alpha",
+            "type": "number"
+          },
+          "correction": {
+            "default": true,
+            "title": "Correction",
+            "type": "boolean"
+          }
+        },
+        "title": "ChiSquareParameters",
+        "type": "object"
+      },
+      "CleanDataInput": {
+        "discriminator": {
+          "mapping": {
+            "convert_dtype": "#/components/schemas/ConvertDtypeInput",
+            "drop_duplicates": "#/components/schemas/DropDuplicatesInput",
+            "fill_missing": "#/components/schemas/FillMissingInput",
+            "handle_outliers": "#/components/schemas/HandleOutliersInput"
+          },
+          "propertyName": "operation"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/DropDuplicatesInput"
+          },
+          {
+            "$ref": "#/components/schemas/FillMissingInput"
+          },
+          {
+            "$ref": "#/components/schemas/ConvertDtypeInput"
+          },
+          {
+            "$ref": "#/components/schemas/HandleOutliersInput"
+          }
+        ],
+        "title": "CleanDataInput"
+      },
+      "ClipIQRParameters": {
+        "additionalProperties": false,
+        "properties": {
+          "factor": {
+            "default": 1.5,
+            "exclusiveMinimum": 0,
+            "title": "Factor",
+            "type": "number"
+          },
+          "action": {
+            "enum": [
+              "clip",
+              "drop_rows"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "method": {
+            "const": "iqr",
+            "title": "Method",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "method"
+        ],
+        "title": "ClipIQRParameters",
+        "type": "object"
+      },
+      "ClipZScoreParameters": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "clip",
+              "drop_rows"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "method": {
+            "const": "zscore",
+            "title": "Method",
+            "type": "string"
+          },
+          "threshold": {
+            "default": 3.0,
+            "exclusiveMinimum": 0,
+            "title": "Threshold",
+            "type": "number"
+          }
+        },
+        "required": [
+          "action",
+          "method"
+        ],
+        "title": "ClipZScoreParameters",
+        "type": "object"
+      },
+      "CompareVersionsInput": {
+        "additionalProperties": false,
+        "properties": {
+          "before_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Before Ref",
+            "type": "string"
+          },
+          "after_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "After Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "before_ref",
+          "after_ref"
+        ],
+        "title": "CompareVersionsInput",
+        "type": "object"
+      },
+      "ComparisonOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "differences_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Differences Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "differences_ref"
+        ],
+        "title": "ComparisonOutput",
+        "type": "object"
+      },
+      "ConstantFillParameters": {
+        "additionalProperties": false,
+        "properties": {
+          "strategy": {
+            "const": "constant",
+            "title": "Strategy",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "strategy",
+          "value"
+        ],
+        "title": "ConstantFillParameters",
+        "type": "object"
+      },
+      "ConvertDtypeInput": {
+        "additionalProperties": false,
+        "properties": {
+          "version_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Version Ref",
+            "type": "string"
+          },
+          "split_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Split Ref"
+          },
+          "columns": {
+            "items": {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Columns",
+            "type": "array"
+          },
+          "transformer_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Transformer Ref"
+          },
+          "operation": {
+            "const": "convert_dtype",
+            "title": "Operation",
+            "type": "string"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/ConvertDtypeParameters"
+          }
+        },
+        "required": [
+          "version_ref",
+          "columns",
+          "operation",
+          "parameters"
+        ],
+        "title": "ConvertDtypeInput",
+        "type": "object"
+      },
+      "ConvertDtypeParameters": {
+        "additionalProperties": false,
+        "properties": {
+          "dtype": {
+            "enum": [
+              "integer",
+              "number",
+              "string",
+              "boolean",
+              "datetime"
+            ],
+            "title": "Dtype",
+            "type": "string"
+          },
+          "datetime_format": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Datetime Format"
+          }
+        },
+        "required": [
+          "dtype"
+        ],
+        "title": "ConvertDtypeParameters",
+        "type": "object"
+      },
+      "CorrelationHeatmapParameters": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "correlation",
+            "title": "Kind",
+            "type": "string"
+          },
+          "method": {
+            "default": "pearson",
+            "enum": [
+              "pearson",
+              "spearman"
+            ],
+            "title": "Method",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "CorrelationHeatmapParameters",
+        "type": "object"
+      },
+      "CorrelationInput": {
+        "additionalProperties": false,
+        "properties": {
+          "version_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Version Ref",
+            "type": "string"
+          },
+          "split_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Split Ref"
+          },
+          "partition": {
+            "default": "all",
+            "enum": [
+              "all",
+              "train",
+              "test"
+            ],
+            "title": "Partition",
+            "type": "string"
+          },
+          "method": {
+            "enum": [
+              "pearson",
+              "spearman"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "columns": {
+            "items": {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Columns",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/CorrelationParameters"
+          }
+        },
+        "required": [
+          "version_ref",
+          "method",
+          "columns",
+          "parameters"
+        ],
+        "title": "CorrelationInput",
+        "type": "object"
+      },
+      "CorrelationParameters": {
+        "additionalProperties": false,
+        "properties": {
+          "nan_policy": {
+            "default": "omit",
+            "enum": [
+              "omit",
+              "raise"
+            ],
+            "title": "Nan Policy",
+            "type": "string"
+          },
+          "alpha": {
+            "default": 0.05,
+            "exclusiveMaximum": 1,
+            "exclusiveMinimum": 0,
+            "title": "Alpha",
+            "type": "number"
+          },
+          "alternative": {
+            "default": "two-sided",
+            "enum": [
+              "two-sided",
+              "less",
+              "greater"
+            ],
+            "title": "Alternative",
+            "type": "string"
+          }
+        },
+        "title": "CorrelationParameters",
+        "type": "object"
+      },
+      "CreateMessageRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Text",
+            "type": "string"
+          },
+          "dataset_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Dataset Id",
+            "type": "string"
+          },
+          "input_version_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Input Version Id",
+            "type": "string"
+          },
+          "expected_revision": {
+            "minimum": 0,
+            "title": "Expected Revision",
+            "type": "integer"
+          },
+          "mode": {
+            "enum": [
+              "analysis",
+              "preparation"
+            ],
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "dataset_id",
+          "input_version_id",
+          "expected_revision",
+          "mode"
+        ],
+        "title": "CreateMessageRequest",
+        "type": "object"
+      },
+      "CreateSessionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "dataset_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Dataset Id",
+            "type": "string"
+          }
+        },
+        "title": "CreateSessionRequest",
+        "type": "object"
+      },
+      "DSWarning": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "columns": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Columns",
+            "type": "array"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "columns"
+        ],
+        "title": "DSWarning",
+        "type": "object"
+      },
+      "DatasetBinding": {
+        "additionalProperties": false,
+        "properties": {
+          "version_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Version Ref",
+            "type": "string"
+          },
+          "split_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Split Ref"
+          },
+          "partition": {
+            "default": "all",
+            "enum": [
+              "all",
+              "train",
+              "test"
+            ],
+            "title": "Partition",
+            "type": "string"
+          },
+          "kind": {
+            "const": "dataset",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version_ref",
+          "kind"
+        ],
+        "title": "DatasetBinding",
+        "type": "object"
+      },
+      "DatasetResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "dataset_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Dataset Id",
+            "type": "string"
+          },
+          "import_run_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Import Run Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "importing",
+              "ready",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "filename": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Filename",
+            "type": "string"
+          },
+          "size_bytes": {
+            "maximum": 10000000,
+            "minimum": 0,
+            "title": "Size Bytes",
+            "type": "integer"
+          },
+          "current_version_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Version Id"
+          },
+          "revision": {
+            "minimum": 0,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "row_count": {
+            "anyOf": [
+              {
+                "maximum": 50000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row Count"
+          },
+          "column_count": {
+            "anyOf": [
+              {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Column Count"
+          },
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/TableColumn"
+            },
+            "maxItems": 100,
+            "title": "Columns",
+            "type": "array"
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TableData"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ToolError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "dataset_id",
+          "import_run_id",
+          "status",
+          "filename",
+          "size_bytes",
+          "current_version_id",
+          "revision",
+          "row_count",
+          "column_count",
+          "columns",
+          "preview",
+          "error"
+        ],
+        "title": "DatasetResponse",
+        "type": "object"
+      },
+      "DatetimeFeatureParameters": {
+        "additionalProperties": false,
+        "properties": {
+          "components": {
+            "items": {
+              "enum": [
+                "year",
+                "month",
+                "day",
+                "day_of_week",
+                "is_weekend"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Components",
+            "type": "array"
+          },
+          "drop_original": {
+            "default": false,
+            "title": "Drop Original",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "components"
+        ],
+        "title": "DatetimeFeatureParameters",
+        "type": "object"
+      },
+      "DatetimeFeaturesInput": {
+        "additionalProperties": false,
+        "properties": {
+          "version_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Version Ref",
+            "type": "string"
+          },
+          "split_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Split Ref"
+          },
+          "columns": {
+            "items": {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Columns",
+            "type": "array"
+          },
+          "transformer_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Transformer Ref"
+          },
+          "operation": {
+            "const": "datetime_features",
+            "title": "Operation",
+            "type": "string"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/DatetimeFeatureParameters"
+          }
+        },
+        "required": [
+          "version_ref",
+          "columns",
+          "operation",
+          "parameters"
+        ],
+        "title": "DatetimeFeaturesInput",
+        "type": "object"
+      },
+      "DescribeInput": {
+        "additionalProperties": false,
+        "properties": {
+          "version_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Version Ref",
+            "type": "string"
+          },
+          "split_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Split Ref"
+          },
+          "partition": {
+            "default": "all",
+            "enum": [
+              "all",
+              "train",
+              "test"
+            ],
+            "title": "Partition",
+            "type": "string"
+          },
+          "method": {
+            "const": "describe",
+            "title": "Method",
+            "type": "string"
+          },
+          "columns": {
+            "items": {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Columns",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/DescribeParameters"
+          }
+        },
+        "required": [
+          "version_ref",
+          "method",
+          "columns",
+          "parameters"
+        ],
+        "title": "DescribeInput",
+        "type": "object"
+      },
+      "DescribeParameters": {
+        "additionalProperties": false,
+        "properties": {
+          "percentiles": {
+            "items": {
+              "exclusiveMaximum": 1,
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "title": "Percentiles",
+            "type": "array"
+          }
+        },
+        "title": "DescribeParameters",
+        "type": "object"
+      },
+      "DoneEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "event_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Event Id",
+            "type": "string"
+          },
+          "run_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "type": {
+            "const": "done",
+            "title": "Type",
+            "type": "string"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/RunResponse"
+          }
+        },
+        "required": [
+          "event_id",
+          "run_id",
+          "type",
+          "payload"
+        ],
+        "title": "DoneEvent",
+        "type": "object"
+      },
+      "DropDuplicatesInput": {
+        "additionalProperties": false,
+        "properties": {
+          "version_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Version Ref",
+            "type": "string"
+          },
+          "split_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Split Ref"
+          },
+          "columns": {
+            "items": {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Columns",
+            "type": "array"
+          },
+          "transformer_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Transformer Ref"
+          },
+          "operation": {
+            "const": "drop_duplicates",
+            "title": "Operation",
+            "type": "string"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/DropDuplicatesParameters"
+          }
+        },
+        "required": [
+          "version_ref",
+          "columns",
+          "operation",
+          "parameters"
+        ],
+        "title": "DropDuplicatesInput",
+        "type": "object"
+      },
+      "DropDuplicatesParameters": {
+        "additionalProperties": false,
+        "properties": {
+          "keep": {
+            "default": "first",
+            "enum": [
+              "first",
+              "last"
+            ],
+            "title": "Keep",
+            "type": "string"
+          }
+        },
+        "title": "DropDuplicatesParameters",
+        "type": "object"
+      },
+      "ErrorEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "event_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Event Id",
+            "type": "string"
+          },
+          "run_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "type": {
+            "const": "error",
+            "title": "Type",
+            "type": "string"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/ToolError"
+          }
+        },
+        "required": [
+          "event_id",
+          "run_id",
+          "type",
+          "payload"
+        ],
+        "title": "ErrorEvent",
+        "type": "object"
+      },
+      "ExecutePythonInput": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Code",
+            "type": "string"
+          },
+          "inputs": {
+            "patternProperties": {
+              "\\S": {
+                "discriminator": {
+                  "mapping": {
+                    "artifact": "#/components/schemas/ArtifactBinding",
+                    "dataset": "#/components/schemas/DatasetBinding"
+                  },
+                  "propertyName": "kind"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/DatasetBinding"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ArtifactBinding"
+                  }
+                ]
+              }
+            },
+            "propertyNames": {
+              "minLength": 1
+            },
+            "title": "Inputs",
+            "type": "object"
+          },
+          "output_kind": {
+            "enum": [
+              "analysis",
+              "transformation"
+            ],
+            "title": "Output Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "inputs",
+          "output_kind"
+        ],
+        "title": "ExecutePythonInput",
+        "type": "object"
+      },
+      "ExportOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "artifacts": {
+            "items": {
+              "$ref": "#/components/schemas/Artifact"
+            },
+            "title": "Artifacts",
+            "type": "array"
+          }
+        },
+        "required": [
+          "artifacts"
+        ],
+        "title": "ExportOutput",
+        "type": "object"
+      },
+      "ExportResultsInput": {
+        "additionalProperties": false,
+        "properties": {
+          "version_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Version Ref",
+            "type": "string"
+          },
+          "handoff": {
+            "enum": [
+              "cleaned",
+              "train_test"
+            ],
+            "title": "Handoff",
+            "type": "string"
+          },
+          "split_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Split Ref"
+          },
+          "artifact_refs": {
+            "items": {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "title": "Artifact Refs",
+            "type": "array"
+          },
+          "report_text": {
+            "default": "",
+            "title": "Report Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version_ref",
+          "handoff"
+        ],
+        "title": "ExportResultsInput",
+        "type": "object"
+      },
+      "FeatureInput": {
+        "discriminator": {
+          "mapping": {
+            "binning": "#/components/schemas/BinningInput",
+            "datetime_features": "#/components/schemas/DatetimeFeaturesInput",
+            "log_transform": "#/components/schemas/LogTransformInput",
+            "numeric_feature": "#/components/schemas/NumericFeatureInput",
+            "one_hot": "#/components/schemas/OneHotInput",
+            "ordinal": "#/components/schemas/OrdinalInput",
+            "scale": "#/components/schemas/ScaleInput"
+          },
+          "propertyName": "operation"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/OneHotInput"
+          },
+          {
+            "$ref": "#/components/schemas/OrdinalInput"
+          },
+          {
+            "$ref": "#/components/schemas/ScaleInput"
+          },
+          {
+            "$ref": "#/components/schemas/LogTransformInput"
+          },
+          {
+            "$ref": "#/components/schemas/BinningInput"
+          },
+          {
+            "$ref": "#/components/schemas/NumericFeatureInput"
+          },
+          {
+            "$ref": "#/components/schemas/DatetimeFeaturesInput"
+          }
+        ],
+        "title": "FeatureInput"
+      },
+      "FillMissingInput": {
+        "additionalProperties": false,
+        "properties": {
+          "version_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Version Ref",
+            "type": "string"
+          },
+          "split_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Split Ref"
+          },
+          "columns": {
+            "items": {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Columns",
+            "type": "array"
+          },
+          "transformer_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Transformer Ref"
+          },
+          "operation": {
+            "const": "fill_missing",
+            "title": "Operation",
+            "type": "string"
+          },
+          "parameters": {
+            "discriminator": {
+              "mapping": {
+                "constant": "#/components/schemas/ConstantFillParameters",
+                "mean": "#/components/schemas/LearnedFillParameters",
+                "median": "#/components/schemas/LearnedFillParameters",
+                "most_frequent": "#/components/schemas/LearnedFillParameters"
+              },
+              "propertyName": "strategy"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LearnedFillParameters"
+              },
+              {
+                "$ref": "#/components/schemas/ConstantFillParameters"
+              }
+            ],
+            "title": "Parameters"
+          }
+        },
+        "required": [
+          "version_ref",
+          "columns",
+          "operation",
+          "parameters"
+        ],
+        "title": "FillMissingInput",
+        "type": "object"
+      },
+      "HandleOutliersInput": {
+        "additionalProperties": false,
+        "properties": {
+          "version_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Version Ref",
+            "type": "string"
+          },
+          "split_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Split Ref"
+          },
+          "columns": {
+            "items": {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Columns",
+            "type": "array"
+          },
+          "transformer_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Transformer Ref"
+          },
+          "operation": {
+            "const": "handle_outliers",
+            "title": "Operation",
+            "type": "string"
+          },
+          "parameters": {
+            "discriminator": {
+              "mapping": {
+                "iqr": "#/components/schemas/ClipIQRParameters",
+                "zscore": "#/components/schemas/ClipZScoreParameters"
+              },
+              "propertyName": "method"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ClipIQRParameters"
+              },
+              {
+                "$ref": "#/components/schemas/ClipZScoreParameters"
+              }
+            ],
+            "title": "Parameters"
+          }
+        },
+        "required": [
+          "version_ref",
+          "columns",
+          "operation",
+          "parameters"
+        ],
+        "title": "HandleOutliersInput",
+        "type": "object"
+      },
+      "HeatmapInput": {
+        "additionalProperties": false,
+        "properties": {
+          "version_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Version Ref",
+            "type": "string"
+          },
+          "split_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Split Ref"
+          },
+          "partition": {
+            "default": "all",
+            "enum": [
+              "all",
+              "train",
+              "test"
+            ],
+            "title": "Partition",
+            "type": "string"
+          },
+          "columns": {
+            "items": {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "maxItems": 30,
+            "minItems": 1,
+            "title": "Columns",
+            "type": "array"
+          },
+          "group_by": {
+            "items": {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "maxItems": 1,
+            "title": "Group By",
+            "type": "array"
+          },
+          "chart_type": {
+            "const": "heatmap",
+            "title": "Chart Type",
+            "type": "string"
+          },
+          "parameters": {
+            "discriminator": {
+              "mapping": {
+                "correlation": "#/components/schemas/CorrelationHeatmapParameters",
+                "missing": "#/components/schemas/MissingHeatmapParameters"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CorrelationHeatmapParameters"
+              },
+              {
+                "$ref": "#/components/schemas/MissingHeatmapParameters"
+              }
+            ],
+            "title": "Parameters"
+          }
+        },
+        "required": [
+          "version_ref",
+          "columns",
+          "chart_type",
+          "parameters"
+        ],
+        "title": "HeatmapInput",
+        "type": "object"
+      },
+      "HistogramInput": {
+        "additionalProperties": false,
+        "properties": {
+          "version_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Version Ref",
+            "type": "string"
+          },
+          "split_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Split Ref"
+          },
+          "partition": {
+            "default": "all",
+            "enum": [
+              "all",
+              "train",
+              "test"
+            ],
+            "title": "Partition",
+            "type": "string"
+          },
+          "columns": {
+            "items": {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "maxItems": 1,
+            "minItems": 1,
+            "title": "Columns",
+            "type": "array"
+          },
+          "group_by": {
+            "items": {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "maxItems": 1,
+            "title": "Group By",
+            "type": "array"
+          },
+          "chart_type": {
+            "const": "histogram",
+            "title": "Chart Type",
+            "type": "string"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/HistogramParameters"
+          }
+        },
+        "required": [
+          "version_ref",
+          "columns",
+          "chart_type",
+          "parameters"
+        ],
+        "title": "HistogramInput",
+        "type": "object"
+      },
+      "HistogramParameters": {
+        "additionalProperties": false,
+        "properties": {
+          "bins": {
+            "default": 30,
+            "maximum": 200,
+            "minimum": 1,
+            "title": "Bins",
+            "type": "integer"
+          },
+          "normalization": {
+            "default": "count",
+            "enum": [
+              "count",
+              "percent"
+            ],
+            "title": "Normalization",
+            "type": "string"
+          }
+        },
+        "title": "HistogramParameters",
+        "type": "object"
+      },
+      "IQRInput": {
+        "additionalProperties": false,
+        "properties": {
+          "version_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Version Ref",
+            "type": "string"
+          },
+          "split_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Split Ref"
+          },
+          "partition": {
+            "default": "all",
+            "enum": [
+              "all",
+              "train",
+              "test"
+            ],
+            "title": "Partition",
+            "type": "string"
+          },
+          "method": {
+            "const": "iqr",
+            "title": "Method",
+            "type": "string"
+          },
+          "columns": {
+            "items": {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Columns",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/IQRParameters"
+          }
+        },
+        "required": [
+          "version_ref",
+          "method",
+          "columns",
+          "parameters"
+        ],
+        "title": "IQRInput",
+        "type": "object"
+      },
+      "IQRParameters": {
+        "additionalProperties": false,
+        "properties": {
+          "factor": {
+            "default": 1.5,
+            "exclusiveMinimum": 0,
+            "title": "Factor",
+            "type": "number"
+          }
+        },
+        "title": "IQRParameters",
+        "type": "object"
+      },
+      "InputRequiredEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "event_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Event Id",
+            "type": "string"
+          },
+          "run_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "type": {
+            "const": "input_required",
+            "title": "Type",
+            "type": "string"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/PendingInput"
+          }
+        },
+        "required": [
+          "event_id",
+          "run_id",
+          "type",
+          "payload"
+        ],
+        "title": "InputRequiredEvent",
+        "type": "object"
+      },
+      "IsolationForestInput": {
+        "additionalProperties": false,
+        "properties": {
+          "version_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Version Ref",
+            "type": "string"
+          },
+          "split_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Split Ref"
+          },
+          "partition": {
+            "default": "all",
+            "enum": [
+              "all",
+              "train",
+              "test"
+            ],
+            "title": "Partition",
+            "type": "string"
+          },
+          "method": {
+            "const": "isolation_forest",
+            "title": "Method",
+            "type": "string"
+          },
+          "columns": {
+            "items": {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Columns",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/IsolationForestParameters"
+          }
+        },
+        "required": [
+          "version_ref",
+          "method",
+          "columns",
+          "parameters"
+        ],
+        "title": "IsolationForestInput",
+        "type": "object"
+      },
+      "IsolationForestParameters": {
+        "additionalProperties": false,
+        "properties": {
+          "contamination": {
+            "anyOf": [
+              {
+                "const": "auto",
+                "type": "string"
+              },
+              {
+                "exclusiveMinimum": 0,
+                "maximum": 0.5,
+                "type": "number"
+              }
+            ],
+            "default": "auto",
+            "title": "Contamination"
+          },
+          "n_estimators": {
+            "default": 100,
+            "maximum": 500,
+            "minimum": 1,
+            "title": "N Estimators",
+            "type": "integer"
+          },
+          "seed": {
+            "default": 42,
+            "minimum": 0,
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "title": "IsolationForestParameters",
+        "type": "object"
+      },
+      "LearnedFillParameters": {
+        "additionalProperties": false,
+        "properties": {
+          "strategy": {
+            "enum": [
+              "mean",
+              "median",
+              "most_frequent"
+            ],
+            "title": "Strategy",
+            "type": "string"
+          }
+        },
+        "required": [
+          "strategy"
+        ],
+        "title": "LearnedFillParameters",
+        "type": "object"
+      },
+      "LineInput": {
+        "additionalProperties": false,
+        "properties": {
+          "version_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Version Ref",
+            "type": "string"
+          },
+          "split_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Split Ref"
+          },
+          "partition": {
+            "default": "all",
+            "enum": [
+              "all",
+              "train",
+              "test"
+            ],
+            "title": "Partition",
+            "type": "string"
+          },
+          "columns": {
+            "items": {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Columns",
+            "type": "array"
+          },
+          "group_by": {
+            "items": {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "maxItems": 1,
+            "title": "Group By",
+            "type": "array"
+          },
+          "chart_type": {
+            "const": "line",
+            "title": "Chart Type",
+            "type": "string"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/LineParameters"
+          }
+        },
+        "required": [
+          "version_ref",
+          "columns",
+          "chart_type",
+          "parameters"
+        ],
+        "title": "LineInput",
+        "type": "object"
+      },
+      "LineParameters": {
+        "additionalProperties": false,
+        "properties": {
+          "aggregation": {
+            "default": "none",
+            "enum": [
+              "none",
+              "sum",
+              "mean"
+            ],
+            "title": "Aggregation",
+            "type": "string"
+          },
+          "time_unit": {
+            "anyOf": [
+              {
+                "enum": [
+                  "day",
+                  "week",
+                  "month"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Time Unit"
+          }
+        },
+        "title": "LineParameters",
+        "type": "object"
+      },
+      "LogTransformInput": {
+        "additionalProperties": false,
+        "properties": {
+          "version_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Version Ref",
+            "type": "string"
+          },
+          "split_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Split Ref"
+          },
+          "columns": {
+            "items": {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Columns",
+            "type": "array"
+          },
+          "transformer_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Transformer Ref"
+          },
+          "operation": {
+            "const": "log_transform",
+            "title": "Operation",
+            "type": "string"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/LogTransformParameters"
+          }
+        },
+        "required": [
+          "version_ref",
+          "columns",
+          "operation",
+          "parameters"
+        ],
+        "title": "LogTransformInput",
+        "type": "object"
+      },
+      "LogTransformParameters": {
+        "additionalProperties": false,
+        "properties": {
+          "base": {
+            "default": "e",
+            "enum": [
+              "e",
+              10
+            ],
+            "title": "Base"
+          },
+          "offset": {
+            "default": 0.0,
+            "title": "Offset",
+            "type": "number"
+          }
+        },
+        "title": "LogTransformParameters",
+        "type": "object"
+      },
+      "MinMaxScaleParameters": {
+        "additionalProperties": false,
+        "properties": {
+          "method": {
+            "const": "min_max",
+            "title": "Method",
+            "type": "string"
+          },
+          "feature_range": {
+            "default": [
+              0.0,
+              1.0
+            ],
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Feature Range",
+            "type": "array"
+          }
+        },
+        "required": [
+          "method"
+        ],
+        "title": "MinMaxScaleParameters",
+        "type": "object"
+      },
+      "MissingHeatmapParameters": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "missing",
+            "title": "Kind",
+            "type": "string"
+          },
+          "max_rows": {
+            "default": 1000,
+            "maximum": 1000,
+            "minimum": 1,
+            "title": "Max Rows",
+            "type": "integer"
+          },
+          "seed": {
+            "default": 42,
+            "minimum": 0,
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "MissingHeatmapParameters",
+        "type": "object"
+      },
+      "NumericFeatureInput": {
+        "additionalProperties": false,
+        "properties": {
+          "version_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Version Ref",
+            "type": "string"
+          },
+          "split_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Split Ref"
+          },
+          "columns": {
+            "items": {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Columns",
+            "type": "array"
+          },
+          "transformer_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Transformer Ref"
+          },
+          "operation": {
+            "const": "numeric_feature",
+            "title": "Operation",
+            "type": "string"
+          },
+          "parameters": {
+            "discriminator": {
+              "mapping": {
+                "difference": "#/components/schemas/ArithmeticParameters",
+                "product": "#/components/schemas/ArithmeticParameters",
+                "ratio": "#/components/schemas/RatioParameters",
+                "sum": "#/components/schemas/ArithmeticParameters"
+              },
+              "propertyName": "formula"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ArithmeticParameters"
+              },
+              {
+                "$ref": "#/components/schemas/RatioParameters"
+              }
+            ],
+            "title": "Parameters"
+          }
+        },
+        "required": [
+          "version_ref",
+          "columns",
+          "operation",
+          "parameters"
+        ],
+        "title": "NumericFeatureInput",
+        "type": "object"
+      },
+      "OneHotInput": {
+        "additionalProperties": false,
+        "properties": {
+          "version_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Version Ref",
+            "type": "string"
+          },
+          "split_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Split Ref"
+          },
+          "columns": {
+            "items": {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Columns",
+            "type": "array"
+          },
+          "transformer_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Transformer Ref"
+          },
+          "operation": {
+            "const": "one_hot",
+            "title": "Operation",
+            "type": "string"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/OneHotParameters"
+          }
+        },
+        "required": [
+          "version_ref",
+          "columns",
+          "operation",
+          "parameters"
+        ],
+        "title": "OneHotInput",
+        "type": "object"
+      },
+      "OneHotParameters": {
+        "additionalProperties": false,
+        "properties": {
+          "handle_unknown": {
+            "default": "ignore",
+            "enum": [
+              "ignore",
+              "error"
+            ],
+            "title": "Handle Unknown",
+            "type": "string"
+          },
+          "drop": {
+            "default": "none",
+            "enum": [
+              "none",
+              "first",
+              "if_binary"
+            ],
+            "title": "Drop",
+            "type": "string"
+          }
+        },
+        "title": "OneHotParameters",
+        "type": "object"
+      },
+      "OrdinalErrorParameters": {
+        "additionalProperties": false,
+        "properties": {
+          "categories": {
+            "patternProperties": {
+              "\\S": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "array"
+              }
+            },
+            "propertyNames": {
+              "minLength": 1
+            },
+            "title": "Categories",
+            "type": "object"
+          },
+          "handle_unknown": {
+            "const": "error",
+            "default": "error",
+            "title": "Handle Unknown",
+            "type": "string"
+          }
+        },
+        "required": [
+          "categories"
+        ],
+        "title": "OrdinalErrorParameters",
+        "type": "object"
+      },
+      "OrdinalInput": {
+        "additionalProperties": false,
+        "properties": {
+          "version_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Version Ref",
+            "type": "string"
+          },
+          "split_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Split Ref"
+          },
+          "columns": {
+            "items": {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Columns",
+            "type": "array"
+          },
+          "transformer_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Transformer Ref"
+          },
+          "operation": {
+            "const": "ordinal",
+            "title": "Operation",
+            "type": "string"
+          },
+          "parameters": {
+            "discriminator": {
+              "mapping": {
+                "error": "#/components/schemas/OrdinalErrorParameters",
+                "use_encoded_value": "#/components/schemas/OrdinalUnknownParameters"
+              },
+              "propertyName": "handle_unknown"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/OrdinalErrorParameters"
+              },
+              {
+                "$ref": "#/components/schemas/OrdinalUnknownParameters"
+              }
+            ],
+            "title": "Parameters"
+          }
+        },
+        "required": [
+          "version_ref",
+          "columns",
+          "operation",
+          "parameters"
+        ],
+        "title": "OrdinalInput",
+        "type": "object"
+      },
+      "OrdinalUnknownParameters": {
+        "additionalProperties": false,
+        "properties": {
+          "categories": {
+            "patternProperties": {
+              "\\S": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "array"
+              }
+            },
+            "propertyNames": {
+              "minLength": 1
+            },
+            "title": "Categories",
+            "type": "object"
+          },
+          "handle_unknown": {
+            "const": "use_encoded_value",
+            "title": "Handle Unknown",
+            "type": "string"
+          },
+          "unknown_value": {
+            "title": "Unknown Value",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "categories",
+          "handle_unknown",
+          "unknown_value"
+        ],
+        "title": "OrdinalUnknownParameters",
+        "type": "object"
+      },
+      "OutlierInput": {
+        "discriminator": {
+          "mapping": {
+            "iqr": "#/components/schemas/IQRInput",
+            "isolation_forest": "#/components/schemas/IsolationForestInput",
+            "zscore": "#/components/schemas/ZScoreInput"
+          },
+          "propertyName": "method"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/IQRInput"
+          },
+          {
+            "$ref": "#/components/schemas/ZScoreInput"
+          },
+          {
+            "$ref": "#/components/schemas/IsolationForestInput"
+          }
+        ],
+        "title": "OutlierInput"
+      },
+      "OutlierOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "outliers_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Outliers Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outliers_ref"
+        ],
+        "title": "OutlierOutput",
+        "type": "object"
+      },
+      "PendingInput": {
+        "additionalProperties": false,
+        "properties": {
+          "question_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Question Id",
+            "type": "string"
+          },
+          "question": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question_id",
+          "question"
+        ],
+        "title": "PendingInput",
+        "type": "object"
+      },
+      "ProfileDataInput": {
+        "additionalProperties": false,
+        "properties": {
+          "version_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Version Ref",
+            "type": "string"
+          },
+          "split_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Split Ref"
+          },
+          "partition": {
+            "default": "all",
+            "enum": [
+              "all",
+              "train",
+              "test"
+            ],
+            "title": "Partition",
+            "type": "string"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Target"
+          }
+        },
+        "required": [
+          "version_ref"
+        ],
+        "title": "ProfileDataInput",
+        "type": "object"
+      },
+      "ProfileOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "columns_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Columns Ref",
+            "type": "string"
+          },
+          "distribution_refs": {
+            "additionalProperties": {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "title": "Distribution Refs",
+            "type": "object"
+          },
+          "class_distribution_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Class Distribution Ref"
+          }
+        },
+        "required": [
+          "columns_ref",
+          "distribution_refs",
+          "class_distribution_ref"
+        ],
+        "title": "ProfileOutput",
+        "type": "object"
+      },
+      "PythonAnalysisOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "analysis",
+            "title": "Kind",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "tables": {
+            "items": {
+              "$ref": "#/components/schemas/TableData"
+            },
+            "title": "Tables",
+            "type": "array"
+          },
+          "charts": {
+            "items": {
+              "$ref": "#/components/schemas/ChartData"
+            },
+            "title": "Charts",
+            "type": "array"
+          },
+          "artifacts": {
+            "items": {
+              "$ref": "#/components/schemas/Artifact"
+            },
+            "title": "Artifacts",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "text",
+          "tables",
+          "charts",
+          "artifacts"
+        ],
+        "title": "PythonAnalysisOutput",
+        "type": "object"
+      },
+      "PythonOutput": {
+        "discriminator": {
+          "mapping": {
+            "analysis": "#/components/schemas/PythonAnalysisOutput",
+            "transformation": "#/components/schemas/PythonTransformOutput"
+          },
+          "propertyName": "kind"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/PythonAnalysisOutput"
+          },
+          {
+            "$ref": "#/components/schemas/PythonTransformOutput"
+          }
+        ],
+        "title": "PythonOutput"
+      },
+      "PythonTransformOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "changes_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Changes Ref",
+            "type": "string"
+          },
+          "recipe_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Recipe Ref",
+            "type": "string"
+          },
+          "transformer_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transformer Ref"
+          },
+          "kind": {
+            "const": "transformation",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "changes_ref",
+          "recipe_ref",
+          "transformer_ref",
+          "kind"
+        ],
+        "title": "PythonTransformOutput",
+        "type": "object"
+      },
+      "RatioParameters": {
+        "additionalProperties": false,
+        "properties": {
+          "formula": {
+            "const": "ratio",
+            "title": "Formula",
+            "type": "string"
+          },
+          "output_column": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Output Column",
+            "type": "string"
+          },
+          "zero_policy": {
+            "default": "error",
+            "enum": [
+              "error",
+              "missing"
+            ],
+            "title": "Zero Policy",
+            "type": "string"
+          }
+        },
+        "required": [
+          "formula",
+          "output_column"
+        ],
+        "title": "RatioParameters",
+        "type": "object"
+      },
+      "RecommendSchemaInput": {
+        "additionalProperties": false,
+        "properties": {
+          "version_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Version Ref",
+            "type": "string"
+          },
+          "split_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Split Ref"
+          },
+          "partition": {
+            "default": "all",
+            "enum": [
+              "all",
+              "train",
+              "test"
+            ],
+            "title": "Partition",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version_ref"
+        ],
+        "title": "RecommendSchemaInput",
+        "type": "object"
+      },
+      "RestoreVersionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "version_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Version Id",
+            "type": "string"
+          },
+          "expected_revision": {
+            "minimum": 0,
+            "title": "Expected Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version_id",
+          "expected_revision"
+        ],
+        "title": "RestoreVersionRequest",
+        "type": "object"
+      },
+      "RestoreVersionResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "dataset_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Dataset Id",
+            "type": "string"
+          },
+          "current_version_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Current Version Id",
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 0,
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "dataset_id",
+          "current_version_id",
+          "revision"
+        ],
+        "title": "RestoreVersionResponse",
+        "type": "object"
+      },
+      "RobustScaleParameters": {
+        "additionalProperties": false,
+        "properties": {
+          "method": {
+            "const": "robust",
+            "title": "Method",
+            "type": "string"
+          },
+          "quantile_range": {
+            "default": [
+              25.0,
+              75.0
+            ],
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Quantile Range",
+            "type": "array"
+          },
+          "with_centering": {
+            "default": true,
+            "title": "With Centering",
+            "type": "boolean"
+          },
+          "with_scaling": {
+            "default": true,
+            "title": "With Scaling",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "method"
+        ],
+        "title": "RobustScaleParameters",
+        "type": "object"
+      },
+      "RunAccepted": {
+        "additionalProperties": false,
+        "properties": {
+          "session_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "run_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "session_id",
+          "run_id"
+        ],
+        "title": "RunAccepted",
+        "type": "object"
+      },
+      "RunResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "session_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "run_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "waiting_input",
+              "succeeded",
+              "failed",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "input_version_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Version Id"
+          },
+          "output_version_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output Version Id"
+          },
+          "readiness": {
+            "enum": [
+              "ready",
+              "needs_attention",
+              "not_applicable"
+            ],
+            "title": "Readiness",
+            "type": "string"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ToolError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pending_input": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PendingInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "session_id",
+          "run_id",
+          "status",
+          "input_version_id",
+          "output_version_id",
+          "readiness",
+          "result",
+          "error",
+          "pending_input"
+        ],
+        "title": "RunResponse",
+        "type": "object"
+      },
+      "RunResult": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "metrics": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Metrics",
+            "type": "object"
+          },
+          "tables": {
+            "items": {
+              "$ref": "#/components/schemas/TableData"
+            },
+            "title": "Tables",
+            "type": "array"
+          },
+          "charts": {
+            "items": {
+              "$ref": "#/components/schemas/ChartData"
+            },
+            "title": "Charts",
+            "type": "array"
+          },
+          "artifacts": {
+            "items": {
+              "$ref": "#/components/schemas/Artifact"
+            },
+            "title": "Artifacts",
+            "type": "array"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/DSWarning"
+            },
+            "title": "Warnings",
+            "type": "array"
+          },
+          "suggested_next_steps": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Suggested Next Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "text",
+          "metrics",
+          "tables",
+          "charts",
+          "artifacts",
+          "warnings",
+          "suggested_next_steps"
+        ],
+        "title": "RunResult",
+        "type": "object"
+      },
+      "SSEEvent_ToolOutput_": {
+        "discriminator": {
+          "mapping": {
+            "artifact_ready": "#/components/schemas/ArtifactReadyEvent",
+            "chart_ready": "#/components/schemas/ChartReadyEvent",
+            "done": "#/components/schemas/DoneEvent",
+            "error": "#/components/schemas/ErrorEvent",
+            "input_required": "#/components/schemas/InputRequiredEvent",
+            "status": "#/components/schemas/StatusEvent",
+            "text_delta": "#/components/schemas/TextDeltaEvent",
+            "tool_result": "#/components/schemas/ToolResultEvent_ToolOutput_"
+          },
+          "propertyName": "type"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/StatusEvent"
+          },
+          {
+            "$ref": "#/components/schemas/TextDeltaEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ToolResultEvent_ToolOutput_"
+          },
+          {
+            "$ref": "#/components/schemas/ChartReadyEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ArtifactReadyEvent"
+          },
+          {
+            "$ref": "#/components/schemas/InputRequiredEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ErrorEvent"
+          },
+          {
+            "$ref": "#/components/schemas/DoneEvent"
+          }
+        ],
+        "title": "SSEEvent[ToolOutput]"
+      },
+      "ScaleInput": {
+        "additionalProperties": false,
+        "properties": {
+          "version_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Version Ref",
+            "type": "string"
+          },
+          "split_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Split Ref"
+          },
+          "columns": {
+            "items": {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Columns",
+            "type": "array"
+          },
+          "transformer_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Transformer Ref"
+          },
+          "operation": {
+            "const": "scale",
+            "title": "Operation",
+            "type": "string"
+          },
+          "parameters": {
+            "discriminator": {
+              "mapping": {
+                "min_max": "#/components/schemas/MinMaxScaleParameters",
+                "robust": "#/components/schemas/RobustScaleParameters",
+                "standard": "#/components/schemas/StandardScaleParameters"
+              },
+              "propertyName": "method"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/StandardScaleParameters"
+              },
+              {
+                "$ref": "#/components/schemas/MinMaxScaleParameters"
+              },
+              {
+                "$ref": "#/components/schemas/RobustScaleParameters"
+              }
+            ],
+            "title": "Parameters"
+          }
+        },
+        "required": [
+          "version_ref",
+          "columns",
+          "operation",
+          "parameters"
+        ],
+        "title": "ScaleInput",
+        "type": "object"
+      },
+      "ScatterInput": {
+        "additionalProperties": false,
+        "properties": {
+          "version_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Version Ref",
+            "type": "string"
+          },
+          "split_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Split Ref"
+          },
+          "partition": {
+            "default": "all",
+            "enum": [
+              "all",
+              "train",
+              "test"
+            ],
+            "title": "Partition",
+            "type": "string"
+          },
+          "columns": {
+            "items": {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Columns",
+            "type": "array"
+          },
+          "group_by": {
+            "items": {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "maxItems": 1,
+            "title": "Group By",
+            "type": "array"
+          },
+          "chart_type": {
+            "const": "scatter",
+            "title": "Chart Type",
+            "type": "string"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/ScatterParameters"
+          }
+        },
+        "required": [
+          "version_ref",
+          "columns",
+          "chart_type",
+          "parameters"
+        ],
+        "title": "ScatterInput",
+        "type": "object"
+      },
+      "ScatterMatrixInput": {
+        "additionalProperties": false,
+        "properties": {
+          "version_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Version Ref",
+            "type": "string"
+          },
+          "split_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Split Ref"
+          },
+          "partition": {
+            "default": "all",
+            "enum": [
+              "all",
+              "train",
+              "test"
+            ],
+            "title": "Partition",
+            "type": "string"
+          },
+          "columns": {
+            "items": {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "minItems": 2,
+            "title": "Columns",
+            "type": "array"
+          },
+          "group_by": {
+            "items": {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "maxItems": 1,
+            "title": "Group By",
+            "type": "array"
+          },
+          "chart_type": {
+            "const": "scatter_matrix",
+            "title": "Chart Type",
+            "type": "string"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/ScatterMatrixParameters"
+          }
+        },
+        "required": [
+          "version_ref",
+          "columns",
+          "chart_type",
+          "parameters"
+        ],
+        "title": "ScatterMatrixInput",
+        "type": "object"
+      },
+      "ScatterMatrixParameters": {
+        "additionalProperties": false,
+        "properties": {
+          "max_points": {
+            "default": 2000,
+            "maximum": 2000,
+            "minimum": 1,
+            "title": "Max Points",
+            "type": "integer"
+          },
+          "seed": {
+            "default": 42,
+            "minimum": 0,
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "title": "ScatterMatrixParameters",
+        "type": "object"
+      },
+      "ScatterParameters": {
+        "additionalProperties": false,
+        "properties": {
+          "max_points": {
+            "default": 5000,
+            "maximum": 5000,
+            "minimum": 1,
+            "title": "Max Points",
+            "type": "integer"
+          },
+          "seed": {
+            "default": 42,
+            "minimum": 0,
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "title": "ScatterParameters",
+        "type": "object"
+      },
+      "SchemaRecommendationOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "recommendations_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Recommendations Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "recommendations_ref"
+        ],
+        "title": "SchemaRecommendationOutput",
+        "type": "object"
+      },
+      "SessionResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "session_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "dataset_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dataset Id"
+          }
+        },
+        "required": [
+          "session_id",
+          "dataset_id"
+        ],
+        "title": "SessionResponse",
+        "type": "object"
+      },
+      "SplitDataInput": {
+        "additionalProperties": false,
+        "properties": {
+          "version_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Version Ref",
+            "type": "string"
+          },
+          "strategy": {
+            "default": "stratified",
+            "enum": [
+              "random",
+              "stratified",
+              "group",
+              "time"
+            ],
+            "title": "Strategy",
+            "type": "string"
+          },
+          "test_size": {
+            "default": 0.2,
+            "exclusiveMaximum": 1,
+            "exclusiveMinimum": 0,
+            "title": "Test Size",
+            "type": "number"
+          },
+          "seed": {
+            "default": 42,
+            "minimum": 0,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "group_column": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Group Column"
+          },
+          "time_column": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Time Column"
+          }
+        },
+        "required": [
+          "version_ref"
+        ],
+        "title": "SplitDataInput",
+        "type": "object"
+      },
+      "SplitOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "split_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Split Ref",
+            "type": "string"
+          },
+          "strategy": {
+            "enum": [
+              "random",
+              "stratified",
+              "group",
+              "time"
+            ],
+            "title": "Strategy",
+            "type": "string"
+          },
+          "seed": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seed"
+          },
+          "train_rows": {
+            "exclusiveMinimum": 0,
+            "title": "Train Rows",
+            "type": "integer"
+          },
+          "test_rows": {
+            "exclusiveMinimum": 0,
+            "title": "Test Rows",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "split_ref",
+          "strategy",
+          "seed",
+          "train_rows",
+          "test_rows"
+        ],
+        "title": "SplitOutput",
+        "type": "object"
+      },
+      "StandardScaleParameters": {
+        "additionalProperties": false,
+        "properties": {
+          "method": {
+            "const": "standard",
+            "title": "Method",
+            "type": "string"
+          },
+          "with_mean": {
+            "default": true,
+            "title": "With Mean",
+            "type": "boolean"
+          },
+          "with_std": {
+            "default": true,
+            "title": "With Std",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "method"
+        ],
+        "title": "StandardScaleParameters",
+        "type": "object"
+      },
+      "StatisticsInput": {
+        "discriminator": {
+          "mapping": {
+            "chi_square": "#/components/schemas/ChiSquareInput",
+            "describe": "#/components/schemas/DescribeInput",
+            "pearson": "#/components/schemas/CorrelationInput",
+            "spearman": "#/components/schemas/CorrelationInput",
+            "welch_t": "#/components/schemas/WelchInput"
+          },
+          "propertyName": "method"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/DescribeInput"
+          },
+          {
+            "$ref": "#/components/schemas/CorrelationInput"
+          },
+          {
+            "$ref": "#/components/schemas/ChiSquareInput"
+          },
+          {
+            "$ref": "#/components/schemas/WelchInput"
+          }
+        ],
+        "title": "StatisticsInput"
+      },
+      "StatisticsOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "results_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Results Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "results_ref"
+        ],
+        "title": "StatisticsOutput",
+        "type": "object"
+      },
+      "StatusEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "event_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Event Id",
+            "type": "string"
+          },
+          "run_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "type": {
+            "const": "status",
+            "title": "Type",
+            "type": "string"
+          },
+          "payload": {
+            "enum": [
+              "queued",
+              "running",
+              "waiting_input",
+              "succeeded",
+              "failed",
+              "cancelled"
+            ],
+            "title": "Payload",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event_id",
+          "run_id",
+          "type",
+          "payload"
+        ],
+        "title": "StatusEvent",
+        "type": "object"
+      },
+      "SubmitInputRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "question_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Question Id",
+            "type": "string"
+          },
+          "answer": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Answer",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question_id",
+          "answer"
+        ],
+        "title": "SubmitInputRequest",
+        "type": "object"
+      },
+      "TableColumn": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Name",
+            "type": "string"
+          },
+          "dtype": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Dtype",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "dtype"
+        ],
+        "title": "TableColumn",
+        "type": "object"
+      },
+      "TableData": {
+        "additionalProperties": false,
+        "properties": {
+          "table_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Table Id",
+            "type": "string"
+          },
+          "dataset_version_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Dataset Version Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/TableColumn"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "rows": {
+            "items": {
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "type": "object"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "total_rows": {
+            "minimum": 0,
+            "title": "Total Rows",
+            "type": "integer"
+          },
+          "artifact_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artifact Ref"
+          },
+          "sampling": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Sampling",
+            "type": "object"
+          },
+          "offset": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offset"
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limit"
+          }
+        },
+        "required": [
+          "table_id",
+          "dataset_version_id",
+          "title",
+          "columns",
+          "rows",
+          "total_rows",
+          "artifact_ref",
+          "sampling",
+          "offset",
+          "limit"
+        ],
+        "title": "TableData",
+        "type": "object"
+      },
+      "TextDeltaEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "event_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Event Id",
+            "type": "string"
+          },
+          "run_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "type": {
+            "const": "text_delta",
+            "title": "Type",
+            "type": "string"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/TextDeltaPayload"
+          }
+        },
+        "required": [
+          "event_id",
+          "run_id",
+          "type",
+          "payload"
+        ],
+        "title": "TextDeltaEvent",
+        "type": "object"
+      },
+      "TextDeltaPayload": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "TextDeltaPayload",
+        "type": "object"
+      },
+      "ToolError": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "retryable": {
+            "title": "Retryable",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "retryable"
+        ],
+        "title": "ToolError",
+        "type": "object"
+      },
+      "ToolFailure": {
+        "additionalProperties": false,
+        "properties": {
+          "tool_name": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Tool Name",
+            "type": "string"
+          },
+          "tool_call_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Tool Call Id",
+            "type": "string"
+          },
+          "operation_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Operation Id",
+            "type": "string"
+          },
+          "status": {
+            "const": "error",
+            "title": "Status",
+            "type": "string"
+          },
+          "error": {
+            "$ref": "#/components/schemas/ToolError"
+          }
+        },
+        "required": [
+          "tool_name",
+          "tool_call_id",
+          "operation_id",
+          "status",
+          "error"
+        ],
+        "title": "ToolFailure",
+        "type": "object"
+      },
+      "ToolOutput": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/ProfileOutput"
+          },
+          {
+            "$ref": "#/components/schemas/SchemaRecommendationOutput"
+          },
+          {
+            "$ref": "#/components/schemas/StatisticsOutput"
+          },
+          {
+            "$ref": "#/components/schemas/OutlierOutput"
+          },
+          {
+            "$ref": "#/components/schemas/VisualizationOutput"
+          },
+          {
+            "$ref": "#/components/schemas/SplitOutput"
+          },
+          {
+            "$ref": "#/components/schemas/TransformOutput"
+          },
+          {
+            "$ref": "#/components/schemas/ComparisonOutput"
+          },
+          {
+            "$ref": "#/components/schemas/PythonAnalysisOutput"
+          },
+          {
+            "$ref": "#/components/schemas/PythonTransformOutput"
+          },
+          {
+            "$ref": "#/components/schemas/ExportOutput"
+          }
+        ],
+        "title": "ToolOutput"
+      },
+      "ToolResultEvent_ToolOutput_": {
+        "additionalProperties": false,
+        "properties": {
+          "event_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Event Id",
+            "type": "string"
+          },
+          "run_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "type": {
+            "const": "tool_result",
+            "title": "Type",
+            "type": "string"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/ToolResult_ToolOutput_"
+          }
+        },
+        "required": [
+          "event_id",
+          "run_id",
+          "type",
+          "payload"
+        ],
+        "title": "ToolResultEvent[ToolOutput]",
+        "type": "object"
+      },
+      "ToolResult_ToolOutput_": {
+        "discriminator": {
+          "mapping": {
+            "error": "#/components/schemas/ToolFailure",
+            "success": "#/components/schemas/ToolSuccess_ToolOutput_"
+          },
+          "propertyName": "status"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ToolSuccess_ToolOutput_"
+          },
+          {
+            "$ref": "#/components/schemas/ToolFailure"
+          }
+        ],
+        "title": "ToolResult[ToolOutput]"
+      },
+      "ToolSuccess_ToolOutput_": {
+        "additionalProperties": false,
+        "properties": {
+          "tool_name": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Tool Name",
+            "type": "string"
+          },
+          "tool_call_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Tool Call Id",
+            "type": "string"
+          },
+          "operation_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Operation Id",
+            "type": "string"
+          },
+          "status": {
+            "const": "success",
+            "title": "Status",
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ToolOutput"
+          },
+          "metrics": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Metrics",
+            "type": "object"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/DSWarning"
+            },
+            "title": "Warnings",
+            "type": "array"
+          },
+          "artifact_refs": {
+            "items": {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "title": "Artifact Refs",
+            "type": "array"
+          },
+          "candidate_version_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidate Version Ref"
+          }
+        },
+        "required": [
+          "tool_name",
+          "tool_call_id",
+          "operation_id",
+          "status",
+          "data",
+          "metrics",
+          "warnings",
+          "artifact_refs",
+          "candidate_version_ref"
+        ],
+        "title": "ToolSuccess[ToolOutput]",
+        "type": "object"
+      },
+      "TransformOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "changes_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Changes Ref",
+            "type": "string"
+          },
+          "recipe_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Recipe Ref",
+            "type": "string"
+          },
+          "transformer_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transformer Ref"
+          }
+        },
+        "required": [
+          "changes_ref",
+          "recipe_ref",
+          "transformer_ref"
+        ],
+        "title": "TransformOutput",
+        "type": "object"
+      },
+      "UploadAccepted": {
+        "additionalProperties": false,
+        "properties": {
+          "session_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "run_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "dataset_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Dataset Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "session_id",
+          "run_id",
+          "dataset_id"
+        ],
+        "title": "UploadAccepted",
+        "type": "object"
+      },
+      "VersionListQuery": {
+        "additionalProperties": false,
+        "properties": {
+          "offset": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Offset",
+            "type": "integer"
+          },
+          "limit": {
+            "default": 20,
+            "maximum": 100,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "title": "VersionListQuery",
+        "type": "object"
+      },
+      "VersionListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "dataset_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Dataset Id",
+            "type": "string"
+          },
+          "current_version_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Current Version Id",
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 0,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "original_artifact": {
+            "$ref": "#/components/schemas/Artifact"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/VersionSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "exclusiveMinimum": 0,
+            "title": "Total",
+            "type": "integer"
+          },
+          "offset": {
+            "minimum": 0,
+            "title": "Offset",
+            "type": "integer"
+          },
+          "limit": {
+            "maximum": 100,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "dataset_id",
+          "current_version_id",
+          "revision",
+          "original_artifact",
+          "items",
+          "total",
+          "offset",
+          "limit"
+        ],
+        "title": "VersionListResponse",
+        "type": "object"
+      },
+      "VersionSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "version_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Version Id",
+            "type": "string"
+          },
+          "parent_version_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Version Id"
+          },
+          "version_number": {
+            "exclusiveMinimum": 0,
+            "title": "Version Number",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by_run_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Created By Run Id",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "row_count": {
+            "minimum": 0,
+            "title": "Row Count",
+            "type": "integer"
+          },
+          "column_count": {
+            "minimum": 0,
+            "title": "Column Count",
+            "type": "integer"
+          },
+          "csv_artifact": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Artifact"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "version_id",
+          "parent_version_id",
+          "version_number",
+          "created_at",
+          "created_by_run_id",
+          "summary",
+          "row_count",
+          "column_count",
+          "csv_artifact"
+        ],
+        "title": "VersionSummary",
+        "type": "object"
+      },
+      "VisualizationInput": {
+        "discriminator": {
+          "mapping": {
+            "bar": "#/components/schemas/BarInput",
+            "box": "#/components/schemas/BoxInput",
+            "heatmap": "#/components/schemas/HeatmapInput",
+            "histogram": "#/components/schemas/HistogramInput",
+            "line": "#/components/schemas/LineInput",
+            "scatter": "#/components/schemas/ScatterInput",
+            "scatter_matrix": "#/components/schemas/ScatterMatrixInput",
+            "violin": "#/components/schemas/BoxInput"
+          },
+          "propertyName": "chart_type"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/HistogramInput"
+          },
+          {
+            "$ref": "#/components/schemas/BoxInput"
+          },
+          {
+            "$ref": "#/components/schemas/ScatterInput"
+          },
+          {
+            "$ref": "#/components/schemas/BarInput"
+          },
+          {
+            "$ref": "#/components/schemas/LineInput"
+          },
+          {
+            "$ref": "#/components/schemas/HeatmapInput"
+          },
+          {
+            "$ref": "#/components/schemas/ScatterMatrixInput"
+          }
+        ],
+        "title": "VisualizationInput"
+      },
+      "VisualizationOutput": {
+        "additionalProperties": false,
+        "properties": {
+          "chart": {
+            "$ref": "#/components/schemas/ChartData"
+          }
+        },
+        "required": [
+          "chart"
+        ],
+        "title": "VisualizationOutput",
+        "type": "object"
+      },
+      "WelchInput": {
+        "additionalProperties": false,
+        "properties": {
+          "version_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Version Ref",
+            "type": "string"
+          },
+          "split_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Split Ref"
+          },
+          "partition": {
+            "default": "all",
+            "enum": [
+              "all",
+              "train",
+              "test"
+            ],
+            "title": "Partition",
+            "type": "string"
+          },
+          "method": {
+            "const": "welch_t",
+            "title": "Method",
+            "type": "string"
+          },
+          "columns": {
+            "items": {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Columns",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/WelchParameters"
+          }
+        },
+        "required": [
+          "version_ref",
+          "method",
+          "columns",
+          "parameters"
+        ],
+        "title": "WelchInput",
+        "type": "object"
+      },
+      "WelchParameters": {
+        "additionalProperties": false,
+        "properties": {
+          "nan_policy": {
+            "default": "omit",
+            "enum": [
+              "omit",
+              "raise"
+            ],
+            "title": "Nan Policy",
+            "type": "string"
+          },
+          "alpha": {
+            "default": 0.05,
+            "exclusiveMaximum": 1,
+            "exclusiveMinimum": 0,
+            "title": "Alpha",
+            "type": "number"
+          },
+          "alternative": {
+            "default": "two-sided",
+            "enum": [
+              "two-sided",
+              "less",
+              "greater"
+            ],
+            "title": "Alternative",
+            "type": "string"
+          },
+          "groups": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Groups",
+            "type": "array"
+          }
+        },
+        "required": [
+          "groups"
+        ],
+        "title": "WelchParameters",
+        "type": "object"
+      },
+      "ZScoreInput": {
+        "additionalProperties": false,
+        "properties": {
+          "version_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Version Ref",
+            "type": "string"
+          },
+          "split_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Split Ref"
+          },
+          "partition": {
+            "default": "all",
+            "enum": [
+              "all",
+              "train",
+              "test"
+            ],
+            "title": "Partition",
+            "type": "string"
+          },
+          "method": {
+            "const": "zscore",
+            "title": "Method",
+            "type": "string"
+          },
+          "columns": {
+            "items": {
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Columns",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/ZScoreParameters"
+          }
+        },
+        "required": [
+          "version_ref",
+          "method",
+          "columns",
+          "parameters"
+        ],
+        "title": "ZScoreInput",
+        "type": "object"
+      },
+      "ZScoreParameters": {
+        "additionalProperties": false,
+        "properties": {
+          "threshold": {
+            "default": 3.0,
+            "exclusiveMinimum": 0,
+            "title": "Threshold",
+            "type": "number"
+          },
+          "ddof": {
+            "default": 0,
+            "maximum": 1,
+            "minimum": 0,
+            "title": "Ddof",
+            "type": "integer"
+          }
+        },
+        "title": "ZScoreParameters",
+        "type": "object"
       }
     }
   }

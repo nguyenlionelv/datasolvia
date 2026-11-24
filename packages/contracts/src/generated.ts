@@ -46,6 +46,1793 @@ export interface components {
              */
             stage: "scaffold";
         };
+        /** APIErrorResponse */
+        APIErrorResponse: {
+            /** Request Id */
+            request_id: string;
+            error: components["schemas"]["ToolError"];
+        };
+        /** ArithmeticParameters */
+        ArithmeticParameters: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            formula: "difference" | "product" | "sum";
+            /** Output Column */
+            output_column: string;
+        };
+        /** Artifact */
+        Artifact: {
+            /** Artifact Id */
+            artifact_id: string;
+            /** Run Id */
+            run_id: string;
+            /** Dataset Version Id */
+            dataset_version_id: string;
+            /** Kind */
+            kind: string;
+            /** Filename */
+            filename: string;
+            /** Mime Type */
+            mime_type: string;
+            /** Size Bytes */
+            size_bytes: number;
+            /** Sha256 */
+            sha256: string;
+            /** Download Url */
+            download_url: string;
+        };
+        /** ArtifactBinding */
+        ArtifactBinding: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "artifact";
+            /** Artifact Ref */
+            artifact_ref: string;
+        };
+        /** ArtifactReadyEvent */
+        ArtifactReadyEvent: {
+            /** Event Id */
+            event_id: string;
+            /** Run Id */
+            run_id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "artifact_ready";
+            payload: components["schemas"]["Artifact"];
+        };
+        /** BarInput */
+        BarInput: {
+            /** Version Ref */
+            version_ref: string;
+            /**
+             * Split Ref
+             * @default null
+             */
+            split_ref: string | null;
+            /**
+             * Partition
+             * @default all
+             * @enum {string}
+             */
+            partition: "all" | "train" | "test";
+            /** Columns */
+            columns: string[];
+            /** Group By */
+            group_by?: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            chart_type: "bar";
+            parameters: components["schemas"]["BarParameters"];
+        };
+        /** BarParameters */
+        BarParameters: {
+            /**
+             * Aggregation
+             * @default count
+             * @enum {string}
+             */
+            aggregation: "count" | "sum" | "mean";
+            /**
+             * Top K
+             * @default 20
+             */
+            top_k: number;
+            /**
+             * Include Other
+             * @default true
+             */
+            include_other: boolean;
+        };
+        /** BinningInput */
+        BinningInput: {
+            /** Version Ref */
+            version_ref: string;
+            /**
+             * Split Ref
+             * @default null
+             */
+            split_ref: string | null;
+            /** Columns */
+            columns: string[];
+            /**
+             * Transformer Ref
+             * @default null
+             */
+            transformer_ref: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            operation: "binning";
+            parameters: components["schemas"]["BinningParameters"];
+        };
+        /** BinningParameters */
+        BinningParameters: {
+            /**
+             * Strategy
+             * @enum {string}
+             */
+            strategy: "uniform" | "quantile";
+            /**
+             * N Bins
+             * @default 5
+             */
+            n_bins: number;
+        };
+        /** BoxInput */
+        BoxInput: {
+            /** Version Ref */
+            version_ref: string;
+            /**
+             * Split Ref
+             * @default null
+             */
+            split_ref: string | null;
+            /**
+             * Partition
+             * @default all
+             * @enum {string}
+             */
+            partition: "all" | "train" | "test";
+            /** Columns */
+            columns: string[];
+            /** Group By */
+            group_by?: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            chart_type: "box" | "violin";
+            parameters: components["schemas"]["BoxParameters"];
+        };
+        /** BoxParameters */
+        BoxParameters: {
+            /**
+             * Points
+             * @default outliers
+             * @enum {string}
+             */
+            points: "none" | "outliers";
+        };
+        /** ChartData */
+        ChartData: {
+            /** Chart Id */
+            chart_id: string;
+            /** Dataset Version Id */
+            dataset_version_id: string;
+            /** Title */
+            title: string;
+            /** Summary */
+            summary: string;
+            /** Columns */
+            columns: string[];
+            /** Group By */
+            group_by: string[];
+            /** Figure Json Ref */
+            figure_json_ref: string;
+            /** Image Artifact Ids */
+            image_artifact_ids: string[];
+            /** Sampling */
+            sampling: {
+                [key: string]: string | number | boolean | null;
+            };
+            /** Aggregation */
+            aggregation: {
+                [key: string]: string | number | boolean | null;
+            };
+        };
+        /** ChartReadyEvent */
+        ChartReadyEvent: {
+            /** Event Id */
+            event_id: string;
+            /** Run Id */
+            run_id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "chart_ready";
+            payload: components["schemas"]["ChartData"];
+        };
+        /** ChiSquareInput */
+        ChiSquareInput: {
+            /** Version Ref */
+            version_ref: string;
+            /**
+             * Split Ref
+             * @default null
+             */
+            split_ref: string | null;
+            /**
+             * Partition
+             * @default all
+             * @enum {string}
+             */
+            partition: "all" | "train" | "test";
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            method: "chi_square";
+            /** Columns */
+            columns: string[];
+            parameters: components["schemas"]["ChiSquareParameters"];
+        };
+        /** ChiSquareParameters */
+        ChiSquareParameters: {
+            /**
+             * Nan Policy
+             * @default omit
+             * @enum {string}
+             */
+            nan_policy: "omit" | "raise";
+            /**
+             * Alpha
+             * @default 0.05
+             */
+            alpha: number;
+            /**
+             * Correction
+             * @default true
+             */
+            correction: boolean;
+        };
+        /** CleanDataInput */
+        CleanDataInput: components["schemas"]["DropDuplicatesInput"] | components["schemas"]["FillMissingInput"] | components["schemas"]["ConvertDtypeInput"] | components["schemas"]["HandleOutliersInput"];
+        /** ClipIQRParameters */
+        ClipIQRParameters: {
+            /**
+             * Factor
+             * @default 1.5
+             */
+            factor: number;
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "clip" | "drop_rows";
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            method: "iqr";
+        };
+        /** ClipZScoreParameters */
+        ClipZScoreParameters: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "clip" | "drop_rows";
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            method: "zscore";
+            /**
+             * Threshold
+             * @default 3
+             */
+            threshold: number;
+        };
+        /** CompareVersionsInput */
+        CompareVersionsInput: {
+            /** Before Ref */
+            before_ref: string;
+            /** After Ref */
+            after_ref: string;
+        };
+        /** ComparisonOutput */
+        ComparisonOutput: {
+            /** Differences Ref */
+            differences_ref: string;
+        };
+        /** ConstantFillParameters */
+        ConstantFillParameters: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            strategy: "constant";
+            /** Value */
+            value: string | number | boolean | null;
+        };
+        /** ConvertDtypeInput */
+        ConvertDtypeInput: {
+            /** Version Ref */
+            version_ref: string;
+            /**
+             * Split Ref
+             * @default null
+             */
+            split_ref: string | null;
+            /** Columns */
+            columns: string[];
+            /**
+             * Transformer Ref
+             * @default null
+             */
+            transformer_ref: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            operation: "convert_dtype";
+            parameters: components["schemas"]["ConvertDtypeParameters"];
+        };
+        /** ConvertDtypeParameters */
+        ConvertDtypeParameters: {
+            /**
+             * Dtype
+             * @enum {string}
+             */
+            dtype: "integer" | "number" | "string" | "boolean" | "datetime";
+            /**
+             * Datetime Format
+             * @default null
+             */
+            datetime_format: string | null;
+        };
+        /** CorrelationHeatmapParameters */
+        CorrelationHeatmapParameters: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "correlation";
+            /**
+             * Method
+             * @default pearson
+             * @enum {string}
+             */
+            method: "pearson" | "spearman";
+        };
+        /** CorrelationInput */
+        CorrelationInput: {
+            /** Version Ref */
+            version_ref: string;
+            /**
+             * Split Ref
+             * @default null
+             */
+            split_ref: string | null;
+            /**
+             * Partition
+             * @default all
+             * @enum {string}
+             */
+            partition: "all" | "train" | "test";
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            method: "pearson" | "spearman";
+            /** Columns */
+            columns: string[];
+            parameters: components["schemas"]["CorrelationParameters"];
+        };
+        /** CorrelationParameters */
+        CorrelationParameters: {
+            /**
+             * Nan Policy
+             * @default omit
+             * @enum {string}
+             */
+            nan_policy: "omit" | "raise";
+            /**
+             * Alpha
+             * @default 0.05
+             */
+            alpha: number;
+            /**
+             * Alternative
+             * @default two-sided
+             * @enum {string}
+             */
+            alternative: "two-sided" | "less" | "greater";
+        };
+        /** CreateMessageRequest */
+        CreateMessageRequest: {
+            /** Text */
+            text: string;
+            /** Dataset Id */
+            dataset_id: string;
+            /** Input Version Id */
+            input_version_id: string;
+            /** Expected Revision */
+            expected_revision: number;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "analysis" | "preparation";
+        };
+        /** CreateSessionRequest */
+        CreateSessionRequest: {
+            /** Dataset Id */
+            dataset_id?: string;
+        };
+        /** DSWarning */
+        DSWarning: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            /** Columns */
+            columns: string[];
+        };
+        /** DatasetBinding */
+        DatasetBinding: {
+            /** Version Ref */
+            version_ref: string;
+            /**
+             * Split Ref
+             * @default null
+             */
+            split_ref: string | null;
+            /**
+             * Partition
+             * @default all
+             * @enum {string}
+             */
+            partition: "all" | "train" | "test";
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "dataset";
+        };
+        /** DatasetResponse */
+        DatasetResponse: {
+            /** Dataset Id */
+            dataset_id: string;
+            /** Import Run Id */
+            import_run_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "importing" | "ready" | "failed";
+            /** Filename */
+            filename: string;
+            /** Size Bytes */
+            size_bytes: number;
+            /** Current Version Id */
+            current_version_id: string | null;
+            /** Revision */
+            revision: number;
+            /** Row Count */
+            row_count: number | null;
+            /** Column Count */
+            column_count: number | null;
+            /** Columns */
+            columns: components["schemas"]["TableColumn"][];
+            preview: components["schemas"]["TableData"] | null;
+            error: components["schemas"]["ToolError"] | null;
+        };
+        /** DatetimeFeatureParameters */
+        DatetimeFeatureParameters: {
+            /** Components */
+            components: ("year" | "month" | "day" | "day_of_week" | "is_weekend")[];
+            /**
+             * Drop Original
+             * @default false
+             */
+            drop_original: boolean;
+        };
+        /** DatetimeFeaturesInput */
+        DatetimeFeaturesInput: {
+            /** Version Ref */
+            version_ref: string;
+            /**
+             * Split Ref
+             * @default null
+             */
+            split_ref: string | null;
+            /** Columns */
+            columns: string[];
+            /**
+             * Transformer Ref
+             * @default null
+             */
+            transformer_ref: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            operation: "datetime_features";
+            parameters: components["schemas"]["DatetimeFeatureParameters"];
+        };
+        /** DescribeInput */
+        DescribeInput: {
+            /** Version Ref */
+            version_ref: string;
+            /**
+             * Split Ref
+             * @default null
+             */
+            split_ref: string | null;
+            /**
+             * Partition
+             * @default all
+             * @enum {string}
+             */
+            partition: "all" | "train" | "test";
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            method: "describe";
+            /** Columns */
+            columns: string[];
+            parameters: components["schemas"]["DescribeParameters"];
+        };
+        /** DescribeParameters */
+        DescribeParameters: {
+            /** Percentiles */
+            percentiles?: number[];
+        };
+        /** DoneEvent */
+        DoneEvent: {
+            /** Event Id */
+            event_id: string;
+            /** Run Id */
+            run_id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "done";
+            payload: components["schemas"]["RunResponse"];
+        };
+        /** DropDuplicatesInput */
+        DropDuplicatesInput: {
+            /** Version Ref */
+            version_ref: string;
+            /**
+             * Split Ref
+             * @default null
+             */
+            split_ref: string | null;
+            /** Columns */
+            columns: string[];
+            /**
+             * Transformer Ref
+             * @default null
+             */
+            transformer_ref: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            operation: "drop_duplicates";
+            parameters: components["schemas"]["DropDuplicatesParameters"];
+        };
+        /** DropDuplicatesParameters */
+        DropDuplicatesParameters: {
+            /**
+             * Keep
+             * @default first
+             * @enum {string}
+             */
+            keep: "first" | "last";
+        };
+        /** ErrorEvent */
+        ErrorEvent: {
+            /** Event Id */
+            event_id: string;
+            /** Run Id */
+            run_id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "error";
+            payload: components["schemas"]["ToolError"];
+        };
+        /** ExecutePythonInput */
+        ExecutePythonInput: {
+            /** Code */
+            code: string;
+            /** Inputs */
+            inputs: {
+                [key: string]: components["schemas"]["DatasetBinding"] | components["schemas"]["ArtifactBinding"];
+            };
+            /**
+             * Output Kind
+             * @enum {string}
+             */
+            output_kind: "analysis" | "transformation";
+        };
+        /** ExportOutput */
+        ExportOutput: {
+            /** Artifacts */
+            artifacts: components["schemas"]["Artifact"][];
+        };
+        /** ExportResultsInput */
+        ExportResultsInput: {
+            /** Version Ref */
+            version_ref: string;
+            /**
+             * Handoff
+             * @enum {string}
+             */
+            handoff: "cleaned" | "train_test";
+            /**
+             * Split Ref
+             * @default null
+             */
+            split_ref: string | null;
+            /** Artifact Refs */
+            artifact_refs?: string[];
+            /**
+             * Report Text
+             * @default
+             */
+            report_text: string;
+        };
+        /** FeatureInput */
+        FeatureInput: components["schemas"]["OneHotInput"] | components["schemas"]["OrdinalInput"] | components["schemas"]["ScaleInput"] | components["schemas"]["LogTransformInput"] | components["schemas"]["BinningInput"] | components["schemas"]["NumericFeatureInput"] | components["schemas"]["DatetimeFeaturesInput"];
+        /** FillMissingInput */
+        FillMissingInput: {
+            /** Version Ref */
+            version_ref: string;
+            /**
+             * Split Ref
+             * @default null
+             */
+            split_ref: string | null;
+            /** Columns */
+            columns: string[];
+            /**
+             * Transformer Ref
+             * @default null
+             */
+            transformer_ref: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            operation: "fill_missing";
+            /** Parameters */
+            parameters: components["schemas"]["LearnedFillParameters"] | components["schemas"]["ConstantFillParameters"];
+        };
+        /** HandleOutliersInput */
+        HandleOutliersInput: {
+            /** Version Ref */
+            version_ref: string;
+            /**
+             * Split Ref
+             * @default null
+             */
+            split_ref: string | null;
+            /** Columns */
+            columns: string[];
+            /**
+             * Transformer Ref
+             * @default null
+             */
+            transformer_ref: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            operation: "handle_outliers";
+            /** Parameters */
+            parameters: components["schemas"]["ClipIQRParameters"] | components["schemas"]["ClipZScoreParameters"];
+        };
+        /** HeatmapInput */
+        HeatmapInput: {
+            /** Version Ref */
+            version_ref: string;
+            /**
+             * Split Ref
+             * @default null
+             */
+            split_ref: string | null;
+            /**
+             * Partition
+             * @default all
+             * @enum {string}
+             */
+            partition: "all" | "train" | "test";
+            /** Columns */
+            columns: string[];
+            /** Group By */
+            group_by?: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            chart_type: "heatmap";
+            /** Parameters */
+            parameters: components["schemas"]["CorrelationHeatmapParameters"] | components["schemas"]["MissingHeatmapParameters"];
+        };
+        /** HistogramInput */
+        HistogramInput: {
+            /** Version Ref */
+            version_ref: string;
+            /**
+             * Split Ref
+             * @default null
+             */
+            split_ref: string | null;
+            /**
+             * Partition
+             * @default all
+             * @enum {string}
+             */
+            partition: "all" | "train" | "test";
+            /** Columns */
+            columns: string[];
+            /** Group By */
+            group_by?: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            chart_type: "histogram";
+            parameters: components["schemas"]["HistogramParameters"];
+        };
+        /** HistogramParameters */
+        HistogramParameters: {
+            /**
+             * Bins
+             * @default 30
+             */
+            bins: number;
+            /**
+             * Normalization
+             * @default count
+             * @enum {string}
+             */
+            normalization: "count" | "percent";
+        };
+        /** IQRInput */
+        IQRInput: {
+            /** Version Ref */
+            version_ref: string;
+            /**
+             * Split Ref
+             * @default null
+             */
+            split_ref: string | null;
+            /**
+             * Partition
+             * @default all
+             * @enum {string}
+             */
+            partition: "all" | "train" | "test";
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            method: "iqr";
+            /** Columns */
+            columns: string[];
+            parameters: components["schemas"]["IQRParameters"];
+        };
+        /** IQRParameters */
+        IQRParameters: {
+            /**
+             * Factor
+             * @default 1.5
+             */
+            factor: number;
+        };
+        /** InputRequiredEvent */
+        InputRequiredEvent: {
+            /** Event Id */
+            event_id: string;
+            /** Run Id */
+            run_id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "input_required";
+            payload: components["schemas"]["PendingInput"];
+        };
+        /** IsolationForestInput */
+        IsolationForestInput: {
+            /** Version Ref */
+            version_ref: string;
+            /**
+             * Split Ref
+             * @default null
+             */
+            split_ref: string | null;
+            /**
+             * Partition
+             * @default all
+             * @enum {string}
+             */
+            partition: "all" | "train" | "test";
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            method: "isolation_forest";
+            /** Columns */
+            columns: string[];
+            parameters: components["schemas"]["IsolationForestParameters"];
+        };
+        /** IsolationForestParameters */
+        IsolationForestParameters: {
+            /**
+             * Contamination
+             * @default auto
+             */
+            contamination: "auto" | number;
+            /**
+             * N Estimators
+             * @default 100
+             */
+            n_estimators: number;
+            /**
+             * Seed
+             * @default 42
+             */
+            seed: number;
+        };
+        /** LearnedFillParameters */
+        LearnedFillParameters: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            strategy: "mean" | "median" | "most_frequent";
+        };
+        /** LineInput */
+        LineInput: {
+            /** Version Ref */
+            version_ref: string;
+            /**
+             * Split Ref
+             * @default null
+             */
+            split_ref: string | null;
+            /**
+             * Partition
+             * @default all
+             * @enum {string}
+             */
+            partition: "all" | "train" | "test";
+            /** Columns */
+            columns: string[];
+            /** Group By */
+            group_by?: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            chart_type: "line";
+            parameters: components["schemas"]["LineParameters"];
+        };
+        /** LineParameters */
+        LineParameters: {
+            /**
+             * Aggregation
+             * @default none
+             * @enum {string}
+             */
+            aggregation: "none" | "sum" | "mean";
+            /**
+             * Time Unit
+             * @default null
+             */
+            time_unit: ("day" | "week" | "month") | null;
+        };
+        /** LogTransformInput */
+        LogTransformInput: {
+            /** Version Ref */
+            version_ref: string;
+            /**
+             * Split Ref
+             * @default null
+             */
+            split_ref: string | null;
+            /** Columns */
+            columns: string[];
+            /**
+             * Transformer Ref
+             * @default null
+             */
+            transformer_ref: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            operation: "log_transform";
+            parameters: components["schemas"]["LogTransformParameters"];
+        };
+        /** LogTransformParameters */
+        LogTransformParameters: {
+            /**
+             * Base
+             * @default e
+             * @enum {unknown}
+             */
+            base: "e" | 10;
+            /**
+             * Offset
+             * @default 0
+             */
+            offset: number;
+        };
+        /** MinMaxScaleParameters */
+        MinMaxScaleParameters: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            method: "min_max";
+            /**
+             * Feature Range
+             * @default [
+             *       0,
+             *       1
+             *     ]
+             */
+            feature_range: [
+                number,
+                number
+            ];
+        };
+        /** MissingHeatmapParameters */
+        MissingHeatmapParameters: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "missing";
+            /**
+             * Max Rows
+             * @default 1000
+             */
+            max_rows: number;
+            /**
+             * Seed
+             * @default 42
+             */
+            seed: number;
+        };
+        /** NumericFeatureInput */
+        NumericFeatureInput: {
+            /** Version Ref */
+            version_ref: string;
+            /**
+             * Split Ref
+             * @default null
+             */
+            split_ref: string | null;
+            /** Columns */
+            columns: string[];
+            /**
+             * Transformer Ref
+             * @default null
+             */
+            transformer_ref: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            operation: "numeric_feature";
+            /** Parameters */
+            parameters: components["schemas"]["ArithmeticParameters"] | components["schemas"]["RatioParameters"];
+        };
+        /** OneHotInput */
+        OneHotInput: {
+            /** Version Ref */
+            version_ref: string;
+            /**
+             * Split Ref
+             * @default null
+             */
+            split_ref: string | null;
+            /** Columns */
+            columns: string[];
+            /**
+             * Transformer Ref
+             * @default null
+             */
+            transformer_ref: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            operation: "one_hot";
+            parameters: components["schemas"]["OneHotParameters"];
+        };
+        /** OneHotParameters */
+        OneHotParameters: {
+            /**
+             * Handle Unknown
+             * @default ignore
+             * @enum {string}
+             */
+            handle_unknown: "ignore" | "error";
+            /**
+             * Drop
+             * @default none
+             * @enum {string}
+             */
+            drop: "none" | "first" | "if_binary";
+        };
+        /** OrdinalErrorParameters */
+        OrdinalErrorParameters: {
+            /** Categories */
+            categories: {
+                [key: string]: (string | number | boolean | null)[];
+            };
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            handle_unknown: "error";
+        };
+        /** OrdinalInput */
+        OrdinalInput: {
+            /** Version Ref */
+            version_ref: string;
+            /**
+             * Split Ref
+             * @default null
+             */
+            split_ref: string | null;
+            /** Columns */
+            columns: string[];
+            /**
+             * Transformer Ref
+             * @default null
+             */
+            transformer_ref: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            operation: "ordinal";
+            /** Parameters */
+            parameters: components["schemas"]["OrdinalErrorParameters"] | components["schemas"]["OrdinalUnknownParameters"];
+        };
+        /** OrdinalUnknownParameters */
+        OrdinalUnknownParameters: {
+            /** Categories */
+            categories: {
+                [key: string]: (string | number | boolean | null)[];
+            };
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            handle_unknown: "use_encoded_value";
+            /** Unknown Value */
+            unknown_value: number;
+        };
+        /** OutlierInput */
+        OutlierInput: components["schemas"]["IQRInput"] | components["schemas"]["ZScoreInput"] | components["schemas"]["IsolationForestInput"];
+        /** OutlierOutput */
+        OutlierOutput: {
+            /** Outliers Ref */
+            outliers_ref: string;
+        };
+        /** PendingInput */
+        PendingInput: {
+            /** Question Id */
+            question_id: string;
+            /** Question */
+            question: string;
+        };
+        /** ProfileDataInput */
+        ProfileDataInput: {
+            /** Version Ref */
+            version_ref: string;
+            /**
+             * Split Ref
+             * @default null
+             */
+            split_ref: string | null;
+            /**
+             * Partition
+             * @default all
+             * @enum {string}
+             */
+            partition: "all" | "train" | "test";
+            /**
+             * Target
+             * @default null
+             */
+            target: string | null;
+        };
+        /** ProfileOutput */
+        ProfileOutput: {
+            /** Columns Ref */
+            columns_ref: string;
+            /** Distribution Refs */
+            distribution_refs: {
+                [key: string]: string;
+            };
+            /** Class Distribution Ref */
+            class_distribution_ref: string | null;
+        };
+        /** PythonAnalysisOutput */
+        PythonAnalysisOutput: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "analysis";
+            /** Text */
+            text: string;
+            /** Tables */
+            tables: components["schemas"]["TableData"][];
+            /** Charts */
+            charts: components["schemas"]["ChartData"][];
+            /** Artifacts */
+            artifacts: components["schemas"]["Artifact"][];
+        };
+        /** PythonOutput */
+        PythonOutput: components["schemas"]["PythonAnalysisOutput"] | components["schemas"]["PythonTransformOutput"];
+        /** PythonTransformOutput */
+        PythonTransformOutput: {
+            /** Changes Ref */
+            changes_ref: string;
+            /** Recipe Ref */
+            recipe_ref: string;
+            /** Transformer Ref */
+            transformer_ref: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "transformation";
+        };
+        /** RatioParameters */
+        RatioParameters: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            formula: "ratio";
+            /** Output Column */
+            output_column: string;
+            /**
+             * Zero Policy
+             * @default error
+             * @enum {string}
+             */
+            zero_policy: "error" | "missing";
+        };
+        /** RecommendSchemaInput */
+        RecommendSchemaInput: {
+            /** Version Ref */
+            version_ref: string;
+            /**
+             * Split Ref
+             * @default null
+             */
+            split_ref: string | null;
+            /**
+             * Partition
+             * @default all
+             * @enum {string}
+             */
+            partition: "all" | "train" | "test";
+        };
+        /** RestoreVersionRequest */
+        RestoreVersionRequest: {
+            /** Version Id */
+            version_id: string;
+            /** Expected Revision */
+            expected_revision: number;
+        };
+        /** RestoreVersionResponse */
+        RestoreVersionResponse: {
+            /** Dataset Id */
+            dataset_id: string;
+            /** Current Version Id */
+            current_version_id: string;
+            /** Revision */
+            revision: number;
+        };
+        /** RobustScaleParameters */
+        RobustScaleParameters: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            method: "robust";
+            /**
+             * Quantile Range
+             * @default [
+             *       25,
+             *       75
+             *     ]
+             */
+            quantile_range: [
+                number,
+                number
+            ];
+            /**
+             * With Centering
+             * @default true
+             */
+            with_centering: boolean;
+            /**
+             * With Scaling
+             * @default true
+             */
+            with_scaling: boolean;
+        };
+        /** RunAccepted */
+        RunAccepted: {
+            /** Session Id */
+            session_id: string;
+            /** Run Id */
+            run_id: string;
+        };
+        /** RunResponse */
+        RunResponse: {
+            /** Session Id */
+            session_id: string;
+            /** Run Id */
+            run_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "running" | "waiting_input" | "succeeded" | "failed" | "cancelled";
+            /** Input Version Id */
+            input_version_id: string | null;
+            /** Output Version Id */
+            output_version_id: string | null;
+            /**
+             * Readiness
+             * @enum {string}
+             */
+            readiness: "ready" | "needs_attention" | "not_applicable";
+            result: components["schemas"]["RunResult"] | null;
+            error: components["schemas"]["ToolError"] | null;
+            pending_input: components["schemas"]["PendingInput"] | null;
+        };
+        /** RunResult */
+        RunResult: {
+            /** Text */
+            text: string;
+            /** Metrics */
+            metrics: {
+                [key: string]: string | number | boolean | null;
+            };
+            /** Tables */
+            tables: components["schemas"]["TableData"][];
+            /** Charts */
+            charts: components["schemas"]["ChartData"][];
+            /** Artifacts */
+            artifacts: components["schemas"]["Artifact"][];
+            /** Warnings */
+            warnings: components["schemas"]["DSWarning"][];
+            /** Suggested Next Steps */
+            suggested_next_steps: string[];
+        };
+        /** SSEEvent[ToolOutput] */
+        SSEEvent_ToolOutput_: components["schemas"]["StatusEvent"] | components["schemas"]["TextDeltaEvent"] | components["schemas"]["ToolResultEvent_ToolOutput_"] | components["schemas"]["ChartReadyEvent"] | components["schemas"]["ArtifactReadyEvent"] | components["schemas"]["InputRequiredEvent"] | components["schemas"]["ErrorEvent"] | components["schemas"]["DoneEvent"];
+        /** ScaleInput */
+        ScaleInput: {
+            /** Version Ref */
+            version_ref: string;
+            /**
+             * Split Ref
+             * @default null
+             */
+            split_ref: string | null;
+            /** Columns */
+            columns: string[];
+            /**
+             * Transformer Ref
+             * @default null
+             */
+            transformer_ref: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            operation: "scale";
+            /** Parameters */
+            parameters: components["schemas"]["StandardScaleParameters"] | components["schemas"]["MinMaxScaleParameters"] | components["schemas"]["RobustScaleParameters"];
+        };
+        /** ScatterInput */
+        ScatterInput: {
+            /** Version Ref */
+            version_ref: string;
+            /**
+             * Split Ref
+             * @default null
+             */
+            split_ref: string | null;
+            /**
+             * Partition
+             * @default all
+             * @enum {string}
+             */
+            partition: "all" | "train" | "test";
+            /** Columns */
+            columns: string[];
+            /** Group By */
+            group_by?: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            chart_type: "scatter";
+            parameters: components["schemas"]["ScatterParameters"];
+        };
+        /** ScatterMatrixInput */
+        ScatterMatrixInput: {
+            /** Version Ref */
+            version_ref: string;
+            /**
+             * Split Ref
+             * @default null
+             */
+            split_ref: string | null;
+            /**
+             * Partition
+             * @default all
+             * @enum {string}
+             */
+            partition: "all" | "train" | "test";
+            /** Columns */
+            columns: string[];
+            /** Group By */
+            group_by?: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            chart_type: "scatter_matrix";
+            parameters: components["schemas"]["ScatterMatrixParameters"];
+        };
+        /** ScatterMatrixParameters */
+        ScatterMatrixParameters: {
+            /**
+             * Max Points
+             * @default 2000
+             */
+            max_points: number;
+            /**
+             * Seed
+             * @default 42
+             */
+            seed: number;
+        };
+        /** ScatterParameters */
+        ScatterParameters: {
+            /**
+             * Max Points
+             * @default 5000
+             */
+            max_points: number;
+            /**
+             * Seed
+             * @default 42
+             */
+            seed: number;
+        };
+        /** SchemaRecommendationOutput */
+        SchemaRecommendationOutput: {
+            /** Recommendations Ref */
+            recommendations_ref: string;
+        };
+        /** SessionResponse */
+        SessionResponse: {
+            /** Session Id */
+            session_id: string;
+            /** Dataset Id */
+            dataset_id: string | null;
+        };
+        /** SplitDataInput */
+        SplitDataInput: {
+            /** Version Ref */
+            version_ref: string;
+            /**
+             * Strategy
+             * @default stratified
+             * @enum {string}
+             */
+            strategy: "random" | "stratified" | "group" | "time";
+            /**
+             * Test Size
+             * @default 0.2
+             */
+            test_size: number;
+            /**
+             * Seed
+             * @default 42
+             */
+            seed: number;
+            /**
+             * Group Column
+             * @default null
+             */
+            group_column: string | null;
+            /**
+             * Time Column
+             * @default null
+             */
+            time_column: string | null;
+        };
+        /** SplitOutput */
+        SplitOutput: {
+            /** Split Ref */
+            split_ref: string;
+            /**
+             * Strategy
+             * @enum {string}
+             */
+            strategy: "random" | "stratified" | "group" | "time";
+            /** Seed */
+            seed: number | null;
+            /** Train Rows */
+            train_rows: number;
+            /** Test Rows */
+            test_rows: number;
+        };
+        /** StandardScaleParameters */
+        StandardScaleParameters: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            method: "standard";
+            /**
+             * With Mean
+             * @default true
+             */
+            with_mean: boolean;
+            /**
+             * With Std
+             * @default true
+             */
+            with_std: boolean;
+        };
+        /** StatisticsInput */
+        StatisticsInput: components["schemas"]["DescribeInput"] | components["schemas"]["CorrelationInput"] | components["schemas"]["ChiSquareInput"] | components["schemas"]["WelchInput"];
+        /** StatisticsOutput */
+        StatisticsOutput: {
+            /** Results Ref */
+            results_ref: string;
+        };
+        /** StatusEvent */
+        StatusEvent: {
+            /** Event Id */
+            event_id: string;
+            /** Run Id */
+            run_id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "status";
+            /**
+             * Payload
+             * @enum {string}
+             */
+            payload: "queued" | "running" | "waiting_input" | "succeeded" | "failed" | "cancelled";
+        };
+        /** SubmitInputRequest */
+        SubmitInputRequest: {
+            /** Question Id */
+            question_id: string;
+            /** Answer */
+            answer: string;
+        };
+        /** TableColumn */
+        TableColumn: {
+            /** Name */
+            name: string;
+            /** Dtype */
+            dtype: string;
+        };
+        /** TableData */
+        TableData: {
+            /** Table Id */
+            table_id: string;
+            /** Dataset Version Id */
+            dataset_version_id: string;
+            /** Title */
+            title: string;
+            /** Columns */
+            columns: components["schemas"]["TableColumn"][];
+            /** Rows */
+            rows: {
+                [key: string]: string | number | boolean | null;
+            }[];
+            /** Total Rows */
+            total_rows: number;
+            /** Artifact Ref */
+            artifact_ref: string | null;
+            /** Sampling */
+            sampling: {
+                [key: string]: string | number | boolean | null;
+            };
+            /** Offset */
+            offset: number | null;
+            /** Limit */
+            limit: number | null;
+        };
+        /** TextDeltaEvent */
+        TextDeltaEvent: {
+            /** Event Id */
+            event_id: string;
+            /** Run Id */
+            run_id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "text_delta";
+            payload: components["schemas"]["TextDeltaPayload"];
+        };
+        /** TextDeltaPayload */
+        TextDeltaPayload: {
+            /** Text */
+            text: string;
+        };
+        /** ToolError */
+        ToolError: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            /** Retryable */
+            retryable: boolean;
+        };
+        /** ToolFailure */
+        ToolFailure: {
+            /** Tool Name */
+            tool_name: string;
+            /** Tool Call Id */
+            tool_call_id: string;
+            /** Operation Id */
+            operation_id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            status: "error";
+            error: components["schemas"]["ToolError"];
+        };
+        /** ToolOutput */
+        ToolOutput: components["schemas"]["ProfileOutput"] | components["schemas"]["SchemaRecommendationOutput"] | components["schemas"]["StatisticsOutput"] | components["schemas"]["OutlierOutput"] | components["schemas"]["VisualizationOutput"] | components["schemas"]["SplitOutput"] | components["schemas"]["TransformOutput"] | components["schemas"]["ComparisonOutput"] | components["schemas"]["PythonAnalysisOutput"] | components["schemas"]["PythonTransformOutput"] | components["schemas"]["ExportOutput"];
+        /** ToolResultEvent[ToolOutput] */
+        ToolResultEvent_ToolOutput_: {
+            /** Event Id */
+            event_id: string;
+            /** Run Id */
+            run_id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "tool_result";
+            payload: components["schemas"]["ToolResult_ToolOutput_"];
+        };
+        /** ToolResult[ToolOutput] */
+        ToolResult_ToolOutput_: components["schemas"]["ToolSuccess_ToolOutput_"] | components["schemas"]["ToolFailure"];
+        /** ToolSuccess[ToolOutput] */
+        ToolSuccess_ToolOutput_: {
+            /** Tool Name */
+            tool_name: string;
+            /** Tool Call Id */
+            tool_call_id: string;
+            /** Operation Id */
+            operation_id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            status: "success";
+            data: components["schemas"]["ToolOutput"];
+            /** Metrics */
+            metrics: {
+                [key: string]: string | number | boolean | null;
+            };
+            /** Warnings */
+            warnings: components["schemas"]["DSWarning"][];
+            /** Artifact Refs */
+            artifact_refs: string[];
+            /** Candidate Version Ref */
+            candidate_version_ref: string | null;
+        };
+        /** TransformOutput */
+        TransformOutput: {
+            /** Changes Ref */
+            changes_ref: string;
+            /** Recipe Ref */
+            recipe_ref: string;
+            /** Transformer Ref */
+            transformer_ref: string | null;
+        };
+        /** UploadAccepted */
+        UploadAccepted: {
+            /** Session Id */
+            session_id: string;
+            /** Run Id */
+            run_id: string;
+            /** Dataset Id */
+            dataset_id: string;
+        };
+        /** VersionListQuery */
+        VersionListQuery: {
+            /**
+             * Offset
+             * @default 0
+             */
+            offset: number;
+            /**
+             * Limit
+             * @default 20
+             */
+            limit: number;
+        };
+        /** VersionListResponse */
+        VersionListResponse: {
+            /** Dataset Id */
+            dataset_id: string;
+            /** Current Version Id */
+            current_version_id: string;
+            /** Revision */
+            revision: number;
+            original_artifact: components["schemas"]["Artifact"];
+            /** Items */
+            items: components["schemas"]["VersionSummary"][];
+            /** Total */
+            total: number;
+            /** Offset */
+            offset: number;
+            /** Limit */
+            limit: number;
+        };
+        /** VersionSummary */
+        VersionSummary: {
+            /** Version Id */
+            version_id: string;
+            /** Parent Version Id */
+            parent_version_id: string | null;
+            /** Version Number */
+            version_number: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By Run Id */
+            created_by_run_id: string;
+            /** Summary */
+            summary: string;
+            /** Row Count */
+            row_count: number;
+            /** Column Count */
+            column_count: number;
+            csv_artifact: components["schemas"]["Artifact"] | null;
+        };
+        /** VisualizationInput */
+        VisualizationInput: components["schemas"]["HistogramInput"] | components["schemas"]["BoxInput"] | components["schemas"]["ScatterInput"] | components["schemas"]["BarInput"] | components["schemas"]["LineInput"] | components["schemas"]["HeatmapInput"] | components["schemas"]["ScatterMatrixInput"];
+        /** VisualizationOutput */
+        VisualizationOutput: {
+            chart: components["schemas"]["ChartData"];
+        };
+        /** WelchInput */
+        WelchInput: {
+            /** Version Ref */
+            version_ref: string;
+            /**
+             * Split Ref
+             * @default null
+             */
+            split_ref: string | null;
+            /**
+             * Partition
+             * @default all
+             * @enum {string}
+             */
+            partition: "all" | "train" | "test";
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            method: "welch_t";
+            /** Columns */
+            columns: string[];
+            parameters: components["schemas"]["WelchParameters"];
+        };
+        /** WelchParameters */
+        WelchParameters: {
+            /**
+             * Nan Policy
+             * @default omit
+             * @enum {string}
+             */
+            nan_policy: "omit" | "raise";
+            /**
+             * Alpha
+             * @default 0.05
+             */
+            alpha: number;
+            /**
+             * Alternative
+             * @default two-sided
+             * @enum {string}
+             */
+            alternative: "two-sided" | "less" | "greater";
+            /** Groups */
+            groups: (string | number | boolean | null)[];
+        };
+        /** ZScoreInput */
+        ZScoreInput: {
+            /** Version Ref */
+            version_ref: string;
+            /**
+             * Split Ref
+             * @default null
+             */
+            split_ref: string | null;
+            /**
+             * Partition
+             * @default all
+             * @enum {string}
+             */
+            partition: "all" | "train" | "test";
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            method: "zscore";
+            /** Columns */
+            columns: string[];
+            parameters: components["schemas"]["ZScoreParameters"];
+        };
+        /** ZScoreParameters */
+        ZScoreParameters: {
+            /**
+             * Threshold
+             * @default 3
+             */
+            threshold: number;
+            /**
+             * Ddof
+             * @default 0
+             */
+            ddof: number;
+        };
     };
     responses: never;
     parameters: never;

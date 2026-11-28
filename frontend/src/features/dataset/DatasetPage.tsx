@@ -2,6 +2,7 @@ import { useRef, useState, type DragEvent, type FormEvent } from "react";
 import type { DatasetResponse } from "@data-agent/contracts";
 import { Icon } from "../../components/Icon";
 import { formatBytes } from "../upload";
+import { RunControls } from "../runs";
 import type { useCsvImport } from "../upload/useCsvImport";
 
 type ImportState = ReturnType<typeof useCsvImport>;
@@ -21,6 +22,7 @@ export function DatasetPage({ projectName, onProjectNameChange, file, onSelectFi
   const busy = ["creating", "uploading", "importing"].includes(importer.phase);
   const showUpload = !importer.accepted;
   const complete = importer.phase === "ready" && importer.dataset;
+  const stopped = importer.phase === "failed" || importer.phase === "cancelled";
   const activeStep = importer.phase === "ready" ? 3 : importer.accepted ? 2 : busy ? 1 : 0;
 
   function handleDrop(event: DragEvent<HTMLDivElement>) {
@@ -58,9 +60,19 @@ export function DatasetPage({ projectName, onProjectNameChange, file, onSelectFi
       <span className={`badge ${complete ? "badge-success" : importer.accepted ? "badge-info" : "badge-neutral"}`}><span className="status-dot" />{complete ? "Đã nhập hợp lệ" : importer.accepted ? "Đã tiếp nhận" : "Chưa có dữ liệu"}</span></div>
 
     {fileError && <div className="feedback feedback-error" role="alert"><Icon name="warning" size={18} /><div><strong>Chưa thể chọn file</strong><p>{fileError}</p></div></div>}
-    {importer.error && <div className="feedback feedback-error" role="alert"><Icon name="warning" size={18} /><div><strong>{importer.accepted && importer.phase !== "failed" ? "Tạm dừng theo dõi" : "Không thể nhập dữ liệu"}</strong><p>{importer.error.message}</p>
+    {importer.error && <div className="feedback feedback-error" role="alert"><Icon name="warning" size={18} /><div><strong>{importer.accepted && !stopped ? "Kết nối theo dõi bị gián đoạn" : "Không thể nhập dữ liệu"}</strong><p>{importer.error.message}</p>
       {importer.error.requestId && <p className="error-reference">Mã đối chiếu: {importer.error.requestId}</p>}
-      {importer.accepted && importer.phase !== "failed" && <><p>Yêu cầu đã được tiếp nhận. Lỗi kết nối không đồng nghĩa tác vụ đã dừng.</p><button className="button-link" onClick={importer.resumeTracking}>Tiếp tục theo dõi</button></>}
+      {importer.accepted && !stopped && <>
+        <p>{importer.tracking ? "Đang tự động kết nối lại. Tác vụ vẫn được giữ trên hệ thống." : "Lỗi kết nối không đồng nghĩa tác vụ đã dừng."}</p>
+        {!importer.tracking && <div className="tracking-recovery-actions">
+          <button className="button-link" onClick={importer.resumeTracking}>Tiếp tục theo dõi</button>
+          <button className="button-link" onClick={() => {
+            importer.reset();
+            onSelectFile(null);
+          }}>Mở workspace trống</button>
+          <p>Đóng theo dõi không hủy tác vụ trên hệ thống.</p>
+        </div>}
+      </>}
     </div></div>}
 
     {showUpload && <form className="card upload-card" onSubmit={submit}>
@@ -94,13 +106,23 @@ export function DatasetPage({ projectName, onProjectNameChange, file, onSelectFi
     </form>}
 
     {importer.accepted && !complete && <section className="card" aria-label="Theo dõi nhập dữ liệu">
-      <div className="card-heading"><div><h2>{file?.name || "CSV đang nhập"}</h2><p>{importer.phase === "failed" ? "Chưa tạo được dataset sẵn sàng sử dụng." : "File đã được tiếp nhận. Dữ liệu đang được kiểm tra."}</p></div><span className={`badge ${importer.phase === "failed" ? "badge-warning" : "badge-info"}`}>{importer.phase === "failed" ? "Nhập thất bại" : "Chưa sẵn sàng"}</span></div>
-      <div className="import-activity" role="status" aria-live="polite">{importer.tracking ? <span className="spinner" /> : <Icon name={importer.phase === "failed" ? "warning" : "info"} size={22} />}
-        <div><strong>{importer.phase === "failed" ? "Kiểm tra dữ liệu chưa đạt" : !importer.tracking ? "Đang chờ kết nối để theo dõi" : importer.run?.status === "queued" ? "Đang chờ nhập dữ liệu" : importer.run?.status === "waiting_input" ? "Yêu cầu đang chờ thông tin bổ sung" : "Đang kiểm tra CSV"}</strong>
-          <p>{importer.run?.status === "waiting_input" ? (importer.run.pending_input?.question || "Cần xử lý thông tin bổ sung tại AI Service.") : "Kiểm tra định dạng, số dòng, số cột và phiên bản ban đầu."}</p></div></div>
+      <div className="card-heading"><div><h2>{importer.dataset?.filename || file?.name || "CSV đang nhập"}</h2><p>{stopped ? "Chưa tạo được dataset sẵn sàng sử dụng." : "File đã được tiếp nhận. Worker sẽ kiểm tra dữ liệu và tạo phiên bản ban đầu."}</p></div><span className={`badge ${stopped ? "badge-warning" : "badge-info"}`}>{importer.phase === "cancelled" ? "Đã hủy" : importer.phase === "failed" ? "Nhập thất bại" : "Chưa sẵn sàng"}</span></div>
+      <div className="import-activity" role="status" aria-live="polite">
+        {importer.tracking && importer.run?.status !== "waiting_input" ? <span className="spinner" /> : <Icon name={importer.phase === "failed" ? "warning" : "info"} size={22} />}
+        <div><strong>{importer.phase === "cancelled" ? "Tác vụ đã được hủy" : importer.phase === "failed" ? "Kiểm tra dữ liệu chưa đạt" : importer.connection === "reconnecting" ? "Đang kết nối lại để theo dõi" : !importer.run ? "Đang khôi phục trạng thái tác vụ" : importer.run.status === "queued" ? "Đang chờ worker" : importer.run.status === "waiting_input" ? "Đang chờ bạn bổ sung thông tin" : "Worker đang kiểm tra CSV"}</strong>
+          <p>{importer.phase === "cancelled" ? "Hệ thống đã xác nhận dừng tác vụ." : importer.run?.status === "waiting_input" ? "Worker đã được giải phóng trong khi chờ câu trả lời." : "Kiểm tra định dạng, số dòng, số cột và phiên bản ban đầu."}</p>
+        </div>
+      </div>
+      {!stopped && <p className="run-connection" role="status">{importer.connection === "connected" ? "Đang theo dõi trực tiếp" : importer.connection === "reconnecting" ? "Đang thử kết nối lại" : importer.connection === "stopped" ? "Theo dõi đã tạm dừng" : "Đang kết nối theo dõi"} · Có thể tải lại trang để mở lại tác vụ này.</p>}
+      <RunControls run={importer.run} actionPending={importer.actionPending}
+        cancelRequested={importer.cancelRequested} error={importer.actionError}
+        onCancel={importer.cancel} onAnswer={importer.answerQuestion} />
       <details className="import-details"><summary>Thông tin yêu cầu</summary>Run: {importer.accepted.run_id}<br />Dataset: {importer.accepted.dataset_id}</details>
       <ProgressSteps active={activeStep} />
-      {importer.phase === "failed" && <button className="button button-secondary" type="button" onClick={() => { importer.reset(); onSelectFile(null); }}>Chọn CSV khác</button>}
+      {stopped && <button className="button button-secondary" type="button" onClick={() => {
+        importer.reset();
+        onSelectFile(null);
+      }}>Chọn CSV khác</button>}
     </section>}
 
     {complete && <DatasetDetails dataset={complete} />}

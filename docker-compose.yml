@@ -60,14 +60,26 @@ services:
     depends_on:
       ai-service:
         condition: service_healthy
+      sandbox:
+        condition: service_completed_successfully
     environment:
       RUNTIME_DIR: /app/runtime
       WORKER_POLL_SECONDS: ${WORKER_POLL_SECONDS:-0.25}
       WORKER_LEASE_SECONDS: ${WORKER_LEASE_SECONDS:-15}
+      SANDBOX_IMAGE: ${SANDBOX_IMAGE:-data-agent-sandbox:local}
+      SANDBOX_RUNTIME_DIR: ${SANDBOX_RUNTIME_DIR:-}
       LLM_PROVIDER: ${LLM_PROVIDER:-gemini}
       LLM_MODEL: ${LLM_MODEL:-gemini-3.8-flash}
       GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
-    volumes: ["./runtime:/app/runtime"]
-# Worker xử lý hàng đợi SQLite; bật bằng profile worker.
-# Chưa cấp Docker socket; quyền và giới hạn executor phải triển khai ở SYS-05.
+    volumes:
+      - ./runtime:/app/runtime
+      - /var/run/docker.sock:/var/run/docker.sock
+  sandbox:
+    profiles: [worker]
+    image: ${SANDBOX_IMAGE:-data-agent-sandbox:local}
+    build:
+      context: .
+      dockerfile: sandbox/Dockerfile
+    command: ["--idle", "0.01"]
+# Chỉ worker tin cậy được điều khiển Docker, sandbox tác vụ không có socket

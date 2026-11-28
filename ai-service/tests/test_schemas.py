@@ -715,7 +715,10 @@ def test_contract_json_examples():
 
 def test_openapi_exposes_contract_without_placeholder_routes():
     schema = app.openapi()
-    assert set(schema["paths"]) == {"/internal/v1/health"}
+    assert set(schema["paths"]) == {
+        "/internal/v1/health", "/internal/v1/sessions", "/internal/v1/sessions/{session_id}",
+        "/internal/v1/datasets", "/internal/v1/datasets/{dataset_id}", "/internal/v1/runs/{run_id}",
+    }
     components = schema["components"]["schemas"]
     for name in [
         "VersionSummary", "VersionListResponse", "RestoreVersionResponse",

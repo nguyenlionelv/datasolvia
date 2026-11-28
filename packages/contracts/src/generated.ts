@@ -21,10 +21,190 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/internal/v1/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Session */
+        post: operations["create_session_internal_v1_sessions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/internal/v1/sessions/{session_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Session */
+        get: operations["get_session_internal_v1_sessions__session_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/internal/v1/datasets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload Dataset */
+        post: operations["upload_dataset_internal_v1_datasets_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/internal/v1/datasets/{dataset_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Dataset */
+        get: operations["get_dataset_internal_v1_datasets__dataset_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/internal/v1/runs/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Run */
+        get: operations["get_run_internal_v1_runs__run_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Artifact */
+        Artifact: {
+            /** Artifact Id */
+            artifact_id: string;
+            /** Run Id */
+            run_id: string;
+            /** Dataset Version Id */
+            dataset_version_id: string;
+            /** Kind */
+            kind: string;
+            /** Filename */
+            filename: string;
+            /** Mime Type */
+            mime_type: string;
+            /** Size Bytes */
+            size_bytes: number;
+            /** Sha256 */
+            sha256: string;
+            /** Download Url */
+            download_url: string;
+        };
+        /** ChartData */
+        ChartData: {
+            /** Chart Id */
+            chart_id: string;
+            /** Dataset Version Id */
+            dataset_version_id: string;
+            /** Title */
+            title: string;
+            /** Summary */
+            summary: string;
+            /** Columns */
+            columns: string[];
+            /** Group By */
+            group_by: string[];
+            /** Figure Json Ref */
+            figure_json_ref: string;
+            /** Image Artifact Ids */
+            image_artifact_ids: string[];
+            /** Sampling */
+            sampling: {
+                [key: string]: string | number | boolean | null;
+            };
+            /** Aggregation */
+            aggregation: {
+                [key: string]: string | number | boolean | null;
+            };
+        };
+        /** CreateSessionRequest */
+        CreateSessionRequest: {
+            /** Dataset Id */
+            dataset_id?: string;
+        };
+        /** DSWarning */
+        DSWarning: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            /** Columns */
+            columns: string[];
+        };
+        /** DatasetResponse */
+        DatasetResponse: {
+            /** Dataset Id */
+            dataset_id: string;
+            /** Import Run Id */
+            import_run_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "importing" | "ready" | "failed";
+            /** Filename */
+            filename: string;
+            /** Size Bytes */
+            size_bytes: number;
+            /** Current Version Id */
+            current_version_id: string | null;
+            /** Revision */
+            revision: number;
+            /** Row Count */
+            row_count: number | null;
+            /** Column Count */
+            column_count: number | null;
+            /** Columns */
+            columns: components["schemas"]["TableColumn"][];
+            preview: components["schemas"]["TableData"] | null;
+            error: components["schemas"]["ToolError"] | null;
+        };
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
+        };
         /** HealthResponse */
         HealthResponse: {
             /**
@@ -46,6 +226,124 @@ export interface components {
              */
             stage: "scaffold";
         };
+        /** PendingInput */
+        PendingInput: {
+            /** Question Id */
+            question_id: string;
+            /** Question */
+            question: string;
+        };
+        /** RunResponse */
+        RunResponse: {
+            /** Session Id */
+            session_id: string;
+            /** Run Id */
+            run_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "running" | "waiting_input" | "succeeded" | "failed" | "cancelled";
+            /** Input Version Id */
+            input_version_id: string | null;
+            /** Output Version Id */
+            output_version_id: string | null;
+            /**
+             * Readiness
+             * @enum {string}
+             */
+            readiness: "ready" | "needs_attention" | "not_applicable";
+            result: components["schemas"]["RunResult"] | null;
+            error: components["schemas"]["ToolError"] | null;
+            pending_input: components["schemas"]["PendingInput"] | null;
+        };
+        /** RunResult */
+        RunResult: {
+            /** Text */
+            text: string;
+            /** Metrics */
+            metrics: {
+                [key: string]: string | number | boolean | null;
+            };
+            /** Tables */
+            tables: components["schemas"]["TableData"][];
+            /** Charts */
+            charts: components["schemas"]["ChartData"][];
+            /** Artifacts */
+            artifacts: components["schemas"]["Artifact"][];
+            /** Warnings */
+            warnings: components["schemas"]["DSWarning"][];
+            /** Suggested Next Steps */
+            suggested_next_steps: string[];
+        };
+        /** SessionResponse */
+        SessionResponse: {
+            /** Session Id */
+            session_id: string;
+            /** Dataset Id */
+            dataset_id: string | null;
+        };
+        /** TableColumn */
+        TableColumn: {
+            /** Name */
+            name: string;
+            /** Dtype */
+            dtype: string;
+        };
+        /** TableData */
+        TableData: {
+            /** Table Id */
+            table_id: string;
+            /** Dataset Version Id */
+            dataset_version_id: string;
+            /** Title */
+            title: string;
+            /** Columns */
+            columns: components["schemas"]["TableColumn"][];
+            /** Rows */
+            rows: {
+                [key: string]: string | number | boolean | null;
+            }[];
+            /** Total Rows */
+            total_rows: number;
+            /** Artifact Ref */
+            artifact_ref: string | null;
+            /** Sampling */
+            sampling: {
+                [key: string]: string | number | boolean | null;
+            };
+            /** Offset */
+            offset: number | null;
+            /** Limit */
+            limit: number | null;
+        };
+        /** ToolError */
+        ToolError: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            /** Retryable */
+            retryable: boolean;
+        };
+        /** UploadAccepted */
+        UploadAccepted: {
+            /** Session Id */
+            session_id: string;
+            /** Run Id */
+            run_id: string;
+            /** Dataset Id */
+            dataset_id: string;
+        };
+        /** ValidationError */
+        ValidationError: {
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
+        };
         /** APIErrorResponse */
         APIErrorResponse: {
             /** Request Id */
@@ -61,27 +359,6 @@ export interface components {
             formula: "difference" | "product" | "sum";
             /** Output Column */
             output_column: string;
-        };
-        /** Artifact */
-        Artifact: {
-            /** Artifact Id */
-            artifact_id: string;
-            /** Run Id */
-            run_id: string;
-            /** Dataset Version Id */
-            dataset_version_id: string;
-            /** Kind */
-            kind: string;
-            /** Filename */
-            filename: string;
-            /** Mime Type */
-            mime_type: string;
-            /** Size Bytes */
-            size_bytes: number;
-            /** Sha256 */
-            sha256: string;
-            /** Download Url */
-            download_url: string;
         };
         /** ArtifactBinding */
         ArtifactBinding: {
@@ -221,33 +498,6 @@ export interface components {
              * @enum {string}
              */
             points: "none" | "outliers";
-        };
-        /** ChartData */
-        ChartData: {
-            /** Chart Id */
-            chart_id: string;
-            /** Dataset Version Id */
-            dataset_version_id: string;
-            /** Title */
-            title: string;
-            /** Summary */
-            summary: string;
-            /** Columns */
-            columns: string[];
-            /** Group By */
-            group_by: string[];
-            /** Figure Json Ref */
-            figure_json_ref: string;
-            /** Image Artifact Ids */
-            image_artifact_ids: string[];
-            /** Sampling */
-            sampling: {
-                [key: string]: string | number | boolean | null;
-            };
-            /** Aggregation */
-            aggregation: {
-                [key: string]: string | number | boolean | null;
-            };
         };
         /** ChartReadyEvent */
         ChartReadyEvent: {
@@ -475,20 +725,6 @@ export interface components {
              */
             mode: "analysis" | "preparation";
         };
-        /** CreateSessionRequest */
-        CreateSessionRequest: {
-            /** Dataset Id */
-            dataset_id?: string;
-        };
-        /** DSWarning */
-        DSWarning: {
-            /** Code */
-            code: string;
-            /** Message */
-            message: string;
-            /** Columns */
-            columns: string[];
-        };
         /** DatasetBinding */
         DatasetBinding: {
             /** Version Ref */
@@ -509,34 +745,6 @@ export interface components {
              * @enum {string}
              */
             kind: "dataset";
-        };
-        /** DatasetResponse */
-        DatasetResponse: {
-            /** Dataset Id */
-            dataset_id: string;
-            /** Import Run Id */
-            import_run_id: string;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "importing" | "ready" | "failed";
-            /** Filename */
-            filename: string;
-            /** Size Bytes */
-            size_bytes: number;
-            /** Current Version Id */
-            current_version_id: string | null;
-            /** Revision */
-            revision: number;
-            /** Row Count */
-            row_count: number | null;
-            /** Column Count */
-            column_count: number | null;
-            /** Columns */
-            columns: components["schemas"]["TableColumn"][];
-            preview: components["schemas"]["TableData"] | null;
-            error: components["schemas"]["ToolError"] | null;
         };
         /** DatetimeFeatureParameters */
         DatetimeFeatureParameters: {
@@ -1144,13 +1352,6 @@ export interface components {
             /** Outliers Ref */
             outliers_ref: string;
         };
-        /** PendingInput */
-        PendingInput: {
-            /** Question Id */
-            question_id: string;
-            /** Question */
-            question: string;
-        };
         /** ProfileDataInput */
         ProfileDataInput: {
             /** Version Ref */
@@ -1299,49 +1500,6 @@ export interface components {
             /** Run Id */
             run_id: string;
         };
-        /** RunResponse */
-        RunResponse: {
-            /** Session Id */
-            session_id: string;
-            /** Run Id */
-            run_id: string;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "queued" | "running" | "waiting_input" | "succeeded" | "failed" | "cancelled";
-            /** Input Version Id */
-            input_version_id: string | null;
-            /** Output Version Id */
-            output_version_id: string | null;
-            /**
-             * Readiness
-             * @enum {string}
-             */
-            readiness: "ready" | "needs_attention" | "not_applicable";
-            result: components["schemas"]["RunResult"] | null;
-            error: components["schemas"]["ToolError"] | null;
-            pending_input: components["schemas"]["PendingInput"] | null;
-        };
-        /** RunResult */
-        RunResult: {
-            /** Text */
-            text: string;
-            /** Metrics */
-            metrics: {
-                [key: string]: string | number | boolean | null;
-            };
-            /** Tables */
-            tables: components["schemas"]["TableData"][];
-            /** Charts */
-            charts: components["schemas"]["ChartData"][];
-            /** Artifacts */
-            artifacts: components["schemas"]["Artifact"][];
-            /** Warnings */
-            warnings: components["schemas"]["DSWarning"][];
-            /** Suggested Next Steps */
-            suggested_next_steps: string[];
-        };
         /** SSEEvent[ToolOutput] */
         SSEEvent_ToolOutput_: components["schemas"]["StatusEvent"] | components["schemas"]["TextDeltaEvent"] | components["schemas"]["ToolResultEvent_ToolOutput_"] | components["schemas"]["ChartReadyEvent"] | components["schemas"]["ArtifactReadyEvent"] | components["schemas"]["InputRequiredEvent"] | components["schemas"]["ErrorEvent"] | components["schemas"]["DoneEvent"];
         /** ScaleInput */
@@ -1451,13 +1609,6 @@ export interface components {
             /** Recommendations Ref */
             recommendations_ref: string;
         };
-        /** SessionResponse */
-        SessionResponse: {
-            /** Session Id */
-            session_id: string;
-            /** Dataset Id */
-            dataset_id: string | null;
-        };
         /** SplitDataInput */
         SplitDataInput: {
             /** Version Ref */
@@ -1554,40 +1705,6 @@ export interface components {
             /** Answer */
             answer: string;
         };
-        /** TableColumn */
-        TableColumn: {
-            /** Name */
-            name: string;
-            /** Dtype */
-            dtype: string;
-        };
-        /** TableData */
-        TableData: {
-            /** Table Id */
-            table_id: string;
-            /** Dataset Version Id */
-            dataset_version_id: string;
-            /** Title */
-            title: string;
-            /** Columns */
-            columns: components["schemas"]["TableColumn"][];
-            /** Rows */
-            rows: {
-                [key: string]: string | number | boolean | null;
-            }[];
-            /** Total Rows */
-            total_rows: number;
-            /** Artifact Ref */
-            artifact_ref: string | null;
-            /** Sampling */
-            sampling: {
-                [key: string]: string | number | boolean | null;
-            };
-            /** Offset */
-            offset: number | null;
-            /** Limit */
-            limit: number | null;
-        };
         /** TextDeltaEvent */
         TextDeltaEvent: {
             /** Event Id */
@@ -1605,15 +1722,6 @@ export interface components {
         TextDeltaPayload: {
             /** Text */
             text: string;
-        };
-        /** ToolError */
-        ToolError: {
-            /** Code */
-            code: string;
-            /** Message */
-            message: string;
-            /** Retryable */
-            retryable: boolean;
         };
         /** ToolFailure */
         ToolFailure: {
@@ -1680,15 +1788,6 @@ export interface components {
             recipe_ref: string;
             /** Transformer Ref */
             transformer_ref: string | null;
-        };
-        /** UploadAccepted */
-        UploadAccepted: {
-            /** Session Id */
-            session_id: string;
-            /** Run Id */
-            run_id: string;
-            /** Dataset Id */
-            dataset_id: string;
         };
         /** VersionListQuery */
         VersionListQuery: {
@@ -1858,6 +1957,173 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    create_session_internal_v1_sessions_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSessionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_session_internal_v1_sessions__session_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_dataset_internal_v1_datasets_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    session_id: string;
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadAccepted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_dataset_internal_v1_datasets__dataset_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DatasetResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_run_internal_v1_runs__run_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

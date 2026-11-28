@@ -25,81 +25,271 @@
           }
         }
       }
+    },
+    "/internal/v1/sessions": {
+      "post": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Create Session",
+        "operationId": "create_session_internal_v1_sessions_post",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "\\S",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSessionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/v1/sessions/{session_id}": {
+      "get": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Get Session",
+        "operationId": "get_session_internal_v1_sessions__session_id__get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "\\S",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/v1/datasets": {
+      "post": {
+        "tags": [
+          "datasets"
+        ],
+        "summary": "Upload Dataset",
+        "operationId": "upload_dataset_internal_v1_datasets_post",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "\\S",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadAccepted"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "session_id",
+                  "file"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "session_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/v1/datasets/{dataset_id}": {
+      "get": {
+        "tags": [
+          "datasets"
+        ],
+        "summary": "Get Dataset",
+        "operationId": "get_dataset_internal_v1_datasets__dataset_id__get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "\\S",
+              "title": "Dataset Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatasetResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/v1/runs/{run_id}": {
+      "get": {
+        "tags": [
+          "runs"
+        ],
+        "summary": "Get Run",
+        "operationId": "get_run_internal_v1_runs__run_id__get",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "\\S",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
-      "HealthResponse": {
-        "properties": {
-          "status": {
-            "type": "string",
-            "const": "ok",
-            "title": "Status",
-            "default": "ok"
-          },
-          "service": {
-            "type": "string",
-            "const": "ai-service",
-            "title": "Service",
-            "default": "ai-service"
-          },
-          "stage": {
-            "type": "string",
-            "const": "scaffold",
-            "title": "Stage",
-            "default": "scaffold"
-          }
-        },
-        "type": "object",
-        "title": "HealthResponse"
-      },
-      "APIErrorResponse": {
-        "additionalProperties": false,
-        "properties": {
-          "request_id": {
-            "maxLength": 128,
-            "minLength": 1,
-            "pattern": "\\S",
-            "title": "Request Id",
-            "type": "string"
-          },
-          "error": {
-            "$ref": "#/components/schemas/ToolError"
-          }
-        },
-        "required": [
-          "request_id",
-          "error"
-        ],
-        "title": "APIErrorResponse",
-        "type": "object"
-      },
-      "ArithmeticParameters": {
-        "additionalProperties": false,
-        "properties": {
-          "formula": {
-            "enum": [
-              "sum",
-              "difference",
-              "product"
-            ],
-            "title": "Formula",
-            "type": "string"
-          },
-          "output_column": {
-            "minLength": 1,
-            "pattern": "\\S",
-            "title": "Output Column",
-            "type": "string"
-          }
-        },
-        "required": [
-          "formula",
-          "output_column"
-        ],
-        "title": "ArithmeticParameters",
-        "type": "object"
-      },
       "Artifact": {
         "additionalProperties": false,
         "properties": {
@@ -168,6 +358,874 @@
           "download_url"
         ],
         "title": "Artifact",
+        "type": "object"
+      },
+      "ChartData": {
+        "additionalProperties": false,
+        "properties": {
+          "chart_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Chart Id",
+            "type": "string"
+          },
+          "dataset_version_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Dataset Version Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "columns": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "group_by": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Group By",
+            "type": "array"
+          },
+          "figure_json_ref": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Figure Json Ref",
+            "type": "string"
+          },
+          "image_artifact_ids": {
+            "items": {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "title": "Image Artifact Ids",
+            "type": "array"
+          },
+          "sampling": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Sampling",
+            "type": "object"
+          },
+          "aggregation": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Aggregation",
+            "type": "object"
+          }
+        },
+        "required": [
+          "chart_id",
+          "dataset_version_id",
+          "title",
+          "summary",
+          "columns",
+          "group_by",
+          "figure_json_ref",
+          "image_artifact_ids",
+          "sampling",
+          "aggregation"
+        ],
+        "title": "ChartData",
+        "type": "object"
+      },
+      "CreateSessionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "dataset_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Dataset Id",
+            "type": "string"
+          }
+        },
+        "title": "CreateSessionRequest",
+        "type": "object"
+      },
+      "DSWarning": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "columns": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Columns",
+            "type": "array"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "columns"
+        ],
+        "title": "DSWarning",
+        "type": "object"
+      },
+      "DatasetResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "dataset_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Dataset Id",
+            "type": "string"
+          },
+          "import_run_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Import Run Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "importing",
+              "ready",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "filename": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Filename",
+            "type": "string"
+          },
+          "size_bytes": {
+            "maximum": 10000000,
+            "minimum": 0,
+            "title": "Size Bytes",
+            "type": "integer"
+          },
+          "current_version_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Version Id"
+          },
+          "revision": {
+            "minimum": 0,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "row_count": {
+            "anyOf": [
+              {
+                "maximum": 50000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row Count"
+          },
+          "column_count": {
+            "anyOf": [
+              {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Column Count"
+          },
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/TableColumn"
+            },
+            "maxItems": 100,
+            "title": "Columns",
+            "type": "array"
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TableData"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ToolError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "dataset_id",
+          "import_run_id",
+          "status",
+          "filename",
+          "size_bytes",
+          "current_version_id",
+          "revision",
+          "row_count",
+          "column_count",
+          "columns",
+          "preview",
+          "error"
+        ],
+        "title": "DatasetResponse",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok",
+            "title": "Status",
+            "default": "ok"
+          },
+          "service": {
+            "type": "string",
+            "const": "ai-service",
+            "title": "Service",
+            "default": "ai-service"
+          },
+          "stage": {
+            "type": "string",
+            "const": "scaffold",
+            "title": "Stage",
+            "default": "scaffold"
+          }
+        },
+        "type": "object",
+        "title": "HealthResponse"
+      },
+      "PendingInput": {
+        "additionalProperties": false,
+        "properties": {
+          "question_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Question Id",
+            "type": "string"
+          },
+          "question": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question_id",
+          "question"
+        ],
+        "title": "PendingInput",
+        "type": "object"
+      },
+      "RunResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "session_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "run_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "waiting_input",
+              "succeeded",
+              "failed",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "input_version_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Version Id"
+          },
+          "output_version_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output Version Id"
+          },
+          "readiness": {
+            "enum": [
+              "ready",
+              "needs_attention",
+              "not_applicable"
+            ],
+            "title": "Readiness",
+            "type": "string"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ToolError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pending_input": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PendingInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "session_id",
+          "run_id",
+          "status",
+          "input_version_id",
+          "output_version_id",
+          "readiness",
+          "result",
+          "error",
+          "pending_input"
+        ],
+        "title": "RunResponse",
+        "type": "object"
+      },
+      "RunResult": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "metrics": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Metrics",
+            "type": "object"
+          },
+          "tables": {
+            "items": {
+              "$ref": "#/components/schemas/TableData"
+            },
+            "title": "Tables",
+            "type": "array"
+          },
+          "charts": {
+            "items": {
+              "$ref": "#/components/schemas/ChartData"
+            },
+            "title": "Charts",
+            "type": "array"
+          },
+          "artifacts": {
+            "items": {
+              "$ref": "#/components/schemas/Artifact"
+            },
+            "title": "Artifacts",
+            "type": "array"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/DSWarning"
+            },
+            "title": "Warnings",
+            "type": "array"
+          },
+          "suggested_next_steps": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Suggested Next Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "text",
+          "metrics",
+          "tables",
+          "charts",
+          "artifacts",
+          "warnings",
+          "suggested_next_steps"
+        ],
+        "title": "RunResult",
+        "type": "object"
+      },
+      "SessionResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "session_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "dataset_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dataset Id"
+          }
+        },
+        "required": [
+          "session_id",
+          "dataset_id"
+        ],
+        "title": "SessionResponse",
+        "type": "object"
+      },
+      "TableColumn": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Name",
+            "type": "string"
+          },
+          "dtype": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Dtype",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "dtype"
+        ],
+        "title": "TableColumn",
+        "type": "object"
+      },
+      "TableData": {
+        "additionalProperties": false,
+        "properties": {
+          "table_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Table Id",
+            "type": "string"
+          },
+          "dataset_version_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Dataset Version Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/TableColumn"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "rows": {
+            "items": {
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "type": "object"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "total_rows": {
+            "minimum": 0,
+            "title": "Total Rows",
+            "type": "integer"
+          },
+          "artifact_ref": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artifact Ref"
+          },
+          "sampling": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Sampling",
+            "type": "object"
+          },
+          "offset": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offset"
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limit"
+          }
+        },
+        "required": [
+          "table_id",
+          "dataset_version_id",
+          "title",
+          "columns",
+          "rows",
+          "total_rows",
+          "artifact_ref",
+          "sampling",
+          "offset",
+          "limit"
+        ],
+        "title": "TableData",
+        "type": "object"
+      },
+      "ToolError": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "retryable": {
+            "title": "Retryable",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "retryable"
+        ],
+        "title": "ToolError",
+        "type": "object"
+      },
+      "UploadAccepted": {
+        "additionalProperties": false,
+        "properties": {
+          "session_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "run_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "dataset_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Dataset Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "session_id",
+          "run_id",
+          "dataset_id"
+        ],
+        "title": "UploadAccepted",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "APIErrorResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "request_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "error": {
+            "$ref": "#/components/schemas/ToolError"
+          }
+        },
+        "required": [
+          "request_id",
+          "error"
+        ],
+        "title": "APIErrorResponse",
+        "type": "object"
+      },
+      "ArithmeticParameters": {
+        "additionalProperties": false,
+        "properties": {
+          "formula": {
+            "enum": [
+              "sum",
+              "difference",
+              "product"
+            ],
+            "title": "Formula",
+            "type": "string"
+          },
+          "output_column": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Output Column",
+            "type": "string"
+          }
+        },
+        "required": [
+          "formula",
+          "output_column"
+        ],
+        "title": "ArithmeticParameters",
         "type": "object"
       },
       "ArtifactBinding": {
@@ -514,124 +1572,6 @@
           }
         },
         "title": "BoxParameters",
-        "type": "object"
-      },
-      "ChartData": {
-        "additionalProperties": false,
-        "properties": {
-          "chart_id": {
-            "maxLength": 128,
-            "minLength": 1,
-            "pattern": "\\S",
-            "title": "Chart Id",
-            "type": "string"
-          },
-          "dataset_version_id": {
-            "maxLength": 128,
-            "minLength": 1,
-            "pattern": "\\S",
-            "title": "Dataset Version Id",
-            "type": "string"
-          },
-          "title": {
-            "title": "Title",
-            "type": "string"
-          },
-          "summary": {
-            "title": "Summary",
-            "type": "string"
-          },
-          "columns": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Columns",
-            "type": "array"
-          },
-          "group_by": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Group By",
-            "type": "array"
-          },
-          "figure_json_ref": {
-            "maxLength": 128,
-            "minLength": 1,
-            "pattern": "\\S",
-            "title": "Figure Json Ref",
-            "type": "string"
-          },
-          "image_artifact_ids": {
-            "items": {
-              "maxLength": 128,
-              "minLength": 1,
-              "pattern": "\\S",
-              "type": "string"
-            },
-            "title": "Image Artifact Ids",
-            "type": "array"
-          },
-          "sampling": {
-            "additionalProperties": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "integer"
-                },
-                {
-                  "type": "number"
-                },
-                {
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "title": "Sampling",
-            "type": "object"
-          },
-          "aggregation": {
-            "additionalProperties": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "integer"
-                },
-                {
-                  "type": "number"
-                },
-                {
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "title": "Aggregation",
-            "type": "object"
-          }
-        },
-        "required": [
-          "chart_id",
-          "dataset_version_id",
-          "title",
-          "summary",
-          "columns",
-          "group_by",
-          "figure_json_ref",
-          "image_artifact_ids",
-          "sampling",
-          "aggregation"
-        ],
-        "title": "ChartData",
         "type": "object"
       },
       "ChartReadyEvent": {
@@ -1199,46 +2139,6 @@
         "title": "CreateMessageRequest",
         "type": "object"
       },
-      "CreateSessionRequest": {
-        "additionalProperties": false,
-        "properties": {
-          "dataset_id": {
-            "maxLength": 128,
-            "minLength": 1,
-            "pattern": "\\S",
-            "title": "Dataset Id",
-            "type": "string"
-          }
-        },
-        "title": "CreateSessionRequest",
-        "type": "object"
-      },
-      "DSWarning": {
-        "properties": {
-          "code": {
-            "title": "Code",
-            "type": "string"
-          },
-          "message": {
-            "title": "Message",
-            "type": "string"
-          },
-          "columns": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Columns",
-            "type": "array"
-          }
-        },
-        "required": [
-          "code",
-          "message",
-          "columns"
-        ],
-        "title": "DSWarning",
-        "type": "object"
-      },
       "DatasetBinding": {
         "additionalProperties": false,
         "properties": {
@@ -1285,135 +2185,6 @@
           "kind"
         ],
         "title": "DatasetBinding",
-        "type": "object"
-      },
-      "DatasetResponse": {
-        "additionalProperties": false,
-        "properties": {
-          "dataset_id": {
-            "maxLength": 128,
-            "minLength": 1,
-            "pattern": "\\S",
-            "title": "Dataset Id",
-            "type": "string"
-          },
-          "import_run_id": {
-            "maxLength": 128,
-            "minLength": 1,
-            "pattern": "\\S",
-            "title": "Import Run Id",
-            "type": "string"
-          },
-          "status": {
-            "enum": [
-              "importing",
-              "ready",
-              "failed"
-            ],
-            "title": "Status",
-            "type": "string"
-          },
-          "filename": {
-            "minLength": 1,
-            "pattern": "\\S",
-            "title": "Filename",
-            "type": "string"
-          },
-          "size_bytes": {
-            "maximum": 10000000,
-            "minimum": 0,
-            "title": "Size Bytes",
-            "type": "integer"
-          },
-          "current_version_id": {
-            "anyOf": [
-              {
-                "maxLength": 128,
-                "minLength": 1,
-                "pattern": "\\S",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Current Version Id"
-          },
-          "revision": {
-            "minimum": 0,
-            "title": "Revision",
-            "type": "integer"
-          },
-          "row_count": {
-            "anyOf": [
-              {
-                "maximum": 50000,
-                "minimum": 0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Row Count"
-          },
-          "column_count": {
-            "anyOf": [
-              {
-                "maximum": 100,
-                "minimum": 0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Column Count"
-          },
-          "columns": {
-            "items": {
-              "$ref": "#/components/schemas/TableColumn"
-            },
-            "maxItems": 100,
-            "title": "Columns",
-            "type": "array"
-          },
-          "preview": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/TableData"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "error": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ToolError"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "required": [
-          "dataset_id",
-          "import_run_id",
-          "status",
-          "filename",
-          "size_bytes",
-          "current_version_id",
-          "revision",
-          "row_count",
-          "column_count",
-          "columns",
-          "preview",
-          "error"
-        ],
-        "title": "DatasetResponse",
         "type": "object"
       },
       "DatetimeFeatureParameters": {
@@ -3150,30 +3921,6 @@
         "title": "OutlierOutput",
         "type": "object"
       },
-      "PendingInput": {
-        "additionalProperties": false,
-        "properties": {
-          "question_id": {
-            "maxLength": 128,
-            "minLength": 1,
-            "pattern": "\\S",
-            "title": "Question Id",
-            "type": "string"
-          },
-          "question": {
-            "minLength": 1,
-            "pattern": "\\S",
-            "title": "Question",
-            "type": "string"
-          }
-        },
-        "required": [
-          "question_id",
-          "question"
-        ],
-        "title": "PendingInput",
-        "type": "object"
-      },
       "ProfileDataInput": {
         "additionalProperties": false,
         "properties": {
@@ -3576,195 +4323,6 @@
         "title": "RunAccepted",
         "type": "object"
       },
-      "RunResponse": {
-        "additionalProperties": false,
-        "properties": {
-          "session_id": {
-            "maxLength": 128,
-            "minLength": 1,
-            "pattern": "\\S",
-            "title": "Session Id",
-            "type": "string"
-          },
-          "run_id": {
-            "maxLength": 128,
-            "minLength": 1,
-            "pattern": "\\S",
-            "title": "Run Id",
-            "type": "string"
-          },
-          "status": {
-            "enum": [
-              "queued",
-              "running",
-              "waiting_input",
-              "succeeded",
-              "failed",
-              "cancelled"
-            ],
-            "title": "Status",
-            "type": "string"
-          },
-          "input_version_id": {
-            "anyOf": [
-              {
-                "maxLength": 128,
-                "minLength": 1,
-                "pattern": "\\S",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Input Version Id"
-          },
-          "output_version_id": {
-            "anyOf": [
-              {
-                "maxLength": 128,
-                "minLength": 1,
-                "pattern": "\\S",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Output Version Id"
-          },
-          "readiness": {
-            "enum": [
-              "ready",
-              "needs_attention",
-              "not_applicable"
-            ],
-            "title": "Readiness",
-            "type": "string"
-          },
-          "result": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/RunResult"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "error": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ToolError"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "pending_input": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/PendingInput"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "required": [
-          "session_id",
-          "run_id",
-          "status",
-          "input_version_id",
-          "output_version_id",
-          "readiness",
-          "result",
-          "error",
-          "pending_input"
-        ],
-        "title": "RunResponse",
-        "type": "object"
-      },
-      "RunResult": {
-        "additionalProperties": false,
-        "properties": {
-          "text": {
-            "title": "Text",
-            "type": "string"
-          },
-          "metrics": {
-            "additionalProperties": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "integer"
-                },
-                {
-                  "type": "number"
-                },
-                {
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "title": "Metrics",
-            "type": "object"
-          },
-          "tables": {
-            "items": {
-              "$ref": "#/components/schemas/TableData"
-            },
-            "title": "Tables",
-            "type": "array"
-          },
-          "charts": {
-            "items": {
-              "$ref": "#/components/schemas/ChartData"
-            },
-            "title": "Charts",
-            "type": "array"
-          },
-          "artifacts": {
-            "items": {
-              "$ref": "#/components/schemas/Artifact"
-            },
-            "title": "Artifacts",
-            "type": "array"
-          },
-          "warnings": {
-            "items": {
-              "$ref": "#/components/schemas/DSWarning"
-            },
-            "title": "Warnings",
-            "type": "array"
-          },
-          "suggested_next_steps": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Suggested Next Steps",
-            "type": "array"
-          }
-        },
-        "required": [
-          "text",
-          "metrics",
-          "tables",
-          "charts",
-          "artifacts",
-          "warnings",
-          "suggested_next_steps"
-        ],
-        "title": "RunResult",
-        "type": "object"
-      },
       "SSEEvent_ToolOutput_": {
         "discriminator": {
           "mapping": {
@@ -4099,38 +4657,6 @@
         "title": "SchemaRecommendationOutput",
         "type": "object"
       },
-      "SessionResponse": {
-        "additionalProperties": false,
-        "properties": {
-          "session_id": {
-            "maxLength": 128,
-            "minLength": 1,
-            "pattern": "\\S",
-            "title": "Session Id",
-            "type": "string"
-          },
-          "dataset_id": {
-            "anyOf": [
-              {
-                "maxLength": 128,
-                "minLength": 1,
-                "pattern": "\\S",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Dataset Id"
-          }
-        },
-        "required": [
-          "session_id",
-          "dataset_id"
-        ],
-        "title": "SessionResponse",
-        "type": "object"
-      },
       "SplitDataInput": {
         "additionalProperties": false,
         "properties": {
@@ -4390,165 +4916,6 @@
         "title": "SubmitInputRequest",
         "type": "object"
       },
-      "TableColumn": {
-        "additionalProperties": false,
-        "properties": {
-          "name": {
-            "minLength": 1,
-            "pattern": "\\S",
-            "title": "Name",
-            "type": "string"
-          },
-          "dtype": {
-            "minLength": 1,
-            "pattern": "\\S",
-            "title": "Dtype",
-            "type": "string"
-          }
-        },
-        "required": [
-          "name",
-          "dtype"
-        ],
-        "title": "TableColumn",
-        "type": "object"
-      },
-      "TableData": {
-        "additionalProperties": false,
-        "properties": {
-          "table_id": {
-            "maxLength": 128,
-            "minLength": 1,
-            "pattern": "\\S",
-            "title": "Table Id",
-            "type": "string"
-          },
-          "dataset_version_id": {
-            "maxLength": 128,
-            "minLength": 1,
-            "pattern": "\\S",
-            "title": "Dataset Version Id",
-            "type": "string"
-          },
-          "title": {
-            "title": "Title",
-            "type": "string"
-          },
-          "columns": {
-            "items": {
-              "$ref": "#/components/schemas/TableColumn"
-            },
-            "title": "Columns",
-            "type": "array"
-          },
-          "rows": {
-            "items": {
-              "additionalProperties": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "integer"
-                  },
-                  {
-                    "type": "number"
-                  },
-                  {
-                    "type": "boolean"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
-              "type": "object"
-            },
-            "title": "Rows",
-            "type": "array"
-          },
-          "total_rows": {
-            "minimum": 0,
-            "title": "Total Rows",
-            "type": "integer"
-          },
-          "artifact_ref": {
-            "anyOf": [
-              {
-                "maxLength": 128,
-                "minLength": 1,
-                "pattern": "\\S",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Artifact Ref"
-          },
-          "sampling": {
-            "additionalProperties": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "integer"
-                },
-                {
-                  "type": "number"
-                },
-                {
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "title": "Sampling",
-            "type": "object"
-          },
-          "offset": {
-            "anyOf": [
-              {
-                "minimum": 0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Offset"
-          },
-          "limit": {
-            "anyOf": [
-              {
-                "exclusiveMinimum": 0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Limit"
-          }
-        },
-        "required": [
-          "table_id",
-          "dataset_version_id",
-          "title",
-          "columns",
-          "rows",
-          "total_rows",
-          "artifact_ref",
-          "sampling",
-          "offset",
-          "limit"
-        ],
-        "title": "TableData",
-        "type": "object"
-      },
       "TextDeltaEvent": {
         "additionalProperties": false,
         "properties": {
@@ -4596,33 +4963,6 @@
           "text"
         ],
         "title": "TextDeltaPayload",
-        "type": "object"
-      },
-      "ToolError": {
-        "additionalProperties": false,
-        "properties": {
-          "code": {
-            "maxLength": 128,
-            "minLength": 1,
-            "pattern": "\\S",
-            "title": "Code",
-            "type": "string"
-          },
-          "message": {
-            "title": "Message",
-            "type": "string"
-          },
-          "retryable": {
-            "title": "Retryable",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "code",
-          "message",
-          "retryable"
-        ],
-        "title": "ToolError",
         "type": "object"
       },
       "ToolFailure": {
@@ -4896,39 +5236,6 @@
           "transformer_ref"
         ],
         "title": "TransformOutput",
-        "type": "object"
-      },
-      "UploadAccepted": {
-        "additionalProperties": false,
-        "properties": {
-          "session_id": {
-            "maxLength": 128,
-            "minLength": 1,
-            "pattern": "\\S",
-            "title": "Session Id",
-            "type": "string"
-          },
-          "run_id": {
-            "maxLength": 128,
-            "minLength": 1,
-            "pattern": "\\S",
-            "title": "Run Id",
-            "type": "string"
-          },
-          "dataset_id": {
-            "maxLength": 128,
-            "minLength": 1,
-            "pattern": "\\S",
-            "title": "Dataset Id",
-            "type": "string"
-          }
-        },
-        "required": [
-          "session_id",
-          "run_id",
-          "dataset_id"
-        ],
-        "title": "UploadAccepted",
         "type": "object"
       },
       "VersionListQuery": {

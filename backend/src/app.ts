@@ -2,11 +2,17 @@ import { existsSync } from "node:fs";
 import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import fastifyStatic from "@fastify/static";
+import fastifyMultipart from "@fastify/multipart";
 import Fastify from "fastify";
 import { pingAIService } from "./clients/ai-service.client.js";
 import { readConfig, type BackendConfig } from "./config.js";
 import { createRequestId, registerRequestId } from "./plugins/request-id.js";
 import { healthRoutes } from "./routes/health.routes.js";
+import { sessionRoutes } from "./routes/sessions.routes.js";
+import { datasetRoutes } from "./routes/datasets.routes.js";
+import { runRoutes } from "./routes/runs.routes.js";
+import { registerErrors } from "./plugins/errors.js";
+import { multipartLimits } from "./plugins/upload.js";
 
 interface BuildAppOptions {
   config?: BackendConfig;
@@ -24,9 +30,20 @@ export function buildApp(options: BuildAppOptions = {}) {
     logger: options.logger ?? true,
     requestIdHeader: false,
     genReqId: createRequestId,
+    ajv: { customOptions: { removeAdditional: false } },
   });
 
   registerRequestId(app);
+  registerErrors(app);
+  app.register(fastifyMultipart, { limits: multipartLimits, throwFileSizeLimit: false });
+
+  const routeOptions = {
+    prefix: "/api/v1",
+    aiService: { url: config.aiServiceUrl, timeoutMs: options.aiServiceTimeoutMs },
+  };
+  app.register(sessionRoutes, routeOptions);
+  app.register(datasetRoutes, routeOptions);
+  app.register(runRoutes, routeOptions);
 
   app.register(healthRoutes, {
     prefix: "/api/v1",

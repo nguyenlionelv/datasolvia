@@ -11,6 +11,7 @@ import { healthRoutes } from "./routes/health.routes.js";
 import { sessionRoutes } from "./routes/sessions.routes.js";
 import { datasetRoutes } from "./routes/datasets.routes.js";
 import { runRoutes } from "./routes/runs.routes.js";
+import { messageRoutes } from "./routes/messages.routes.js";
 import { registerErrors } from "./plugins/errors.js";
 import { multipartLimits } from "./plugins/upload.js";
 
@@ -30,7 +31,7 @@ export function buildApp(options: BuildAppOptions = {}) {
     logger: options.logger ?? true,
     requestIdHeader: false,
     genReqId: createRequestId,
-    ajv: { customOptions: { removeAdditional: false } },
+    ajv: { customOptions: { removeAdditional: false, coerceTypes: false } },
   });
 
   registerRequestId(app);
@@ -44,6 +45,7 @@ export function buildApp(options: BuildAppOptions = {}) {
   app.register(sessionRoutes, routeOptions);
   app.register(datasetRoutes, routeOptions);
   app.register(runRoutes, routeOptions);
+  app.register(messageRoutes, routeOptions);
 
   app.register(healthRoutes, {
     prefix: "/api/v1",

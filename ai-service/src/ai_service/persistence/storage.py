@@ -2,8 +2,6 @@ import hashlib
 from pathlib import Path
 from uuid import UUID
 
-from pandas import DataFrame
-
 from ai_service.config import Settings
 
 
@@ -19,46 +17,41 @@ class Storage:
             raise ValueError("Vị trí file nằm ngoài runtime.")
         return path
 
-    def save_initial(
-        self,
-        dataset_id: str,
-        version_id: str,
-        content: bytes,
-        frame: DataFrame,
-    ) -> tuple[str, str, str]:
+    """
+    """
+    def save_original(self, dataset_id: str, content: bytes) -> str:
         UUID(dataset_id)
-        UUID(version_id)
-        original_key = f"datasets/{dataset_id}/original.csv"
-        snapshot_key = f"datasets/{dataset_id}/versions/{version_id}.parquet"
-        original = self.path(original_key)
-        snapshot = self.path(snapshot_key)
-        original.parent.mkdir(parents=True, exist_ok=False)
-        snapshot.parent.mkdir()
-        temporary = snapshot.with_suffix(".parquet.tmp")
-
+        key = f"datasets/{dataset_id}/original.csv"
+        path = self.path(key)
+        # Thư mục mới và chế độ xb bảo vệ CSV gốc khỏi bị ghi đè
+        path.parent.mkdir(parents=True, exist_ok=False)
         try:
-            with original.open("xb") as stream:
+            with path.open("xb") as stream:
                 stream.write(content)
-            with temporary.open("xb") as stream:
-                frame.to_parquet(stream, engine="pyarrow", index=True)
-            temporary.replace(snapshot)
-            snapshot_hash = hashlib.sha256(snapshot.read_bytes()).hexdigest()
-            return original_key, snapshot_key, snapshot_hash
         except Exception:
-            self.discard_initial(dataset_id, version_id)
+            path.unlink(missing_ok=True)
+            path.parent.rmdir()
             raise
+        return key
 
-    def discard_initial(self, dataset_id: str, version_id: str) -> None:
+    # Chỉ dùng khi tiếp nhận thất bại trước commitcommit, không dọn CSV đã được lưu metadata.
+    def discard_original(self, dataset_id: str):
+        UUID(dataset_id)
+        path = self.path(f"datasets/{dataset_id}/original.csv")
+        path.unlink(missing_ok=True)
+        if path.parent.exists() and not any(path.parent.iterdir()):
+            path.parent.rmdir()
+
+    def publish_snapshot(self, source_key: str, dataset_id: str, version_id: str) -> tuple[str, str]:
         UUID(dataset_id)
         UUID(version_id)
-        directory = self.path(f"datasets/{dataset_id}")
-        files = [
-            directory / "original.csv",
-            directory / "versions" / f"{version_id}.parquet",
-            directory / "versions" / f"{version_id}.parquet.tmp",
-        ]
-        for file in files:
-            file.unlink(missing_ok=True)
-        for folder in (directory / "versions", directory):
-            if folder.exists() and not any(folder.iterdir()):
-                folder.rmdir()
+        source = self.path(source_key)
+        key = f"datasets/{dataset_id}/versions/{version_id}.parquet"
+        target = self.path(key)
+        target.parent.mkdir(exist_ok=True)
+        if target.exists():
+            raise FileExistsError("Version đã có file dữ liệu.")
+        # Chuyển snapshot từ vùng xử lý sang vị trí version
+        digest = hashlib.sha256(source.read_bytes()).hexdigest()
+        source.replace(target)
+        return key, digest

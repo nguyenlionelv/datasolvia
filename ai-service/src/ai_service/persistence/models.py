@@ -76,3 +76,37 @@ class IdempotencyRecord(Base):
     key: Mapped[str] = mapped_column(String(128), primary_key=True)
     request_hash: Mapped[str]
     response: Mapped[dict] = mapped_column(JSON)
+
+
+# Một job gắn với một run, thông tin điều phối tách khỏi trạng thái trả về cho client
+class JobRecord(Base):
+    __tablename__ = "jobs"
+
+    run_id: Mapped[str] = mapped_column(ForeignKey("runs.id"), primary_key=True)
+    kind: Mapped[str]
+    thread_id: Mapped[str]
+    payload: Mapped[dict] = mapped_column(JSON)
+    checkpoint: Mapped[dict] = mapped_column(JSON, default=dict)
+    pending_input: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    answers: Mapped[list] = mapped_column(JSON, default=list)
+    cancel_requested: Mapped[bool] = mapped_column(default=False)
+    created_at: Mapped[float]
+    claimed_by: Mapped[str | None]
+
+
+# Lưu event bền vững để SSE có thể phát tiếp sau Last-Event-ID khi kết nối lại.
+class RunEventRecord(Base):
+    __tablename__ = "run_events"
+
+    run_id: Mapped[str] = mapped_column(ForeignKey("runs.id"), primary_key=True)
+    sequence: Mapped[int] = mapped_column(primary_key=True)
+    envelope: Mapped[dict] = mapped_column(JSON)
+
+
+# Bản ghi id=1 cấp quyền xử lý toàn cục, có hạn để nhận diện worker bị gián đoạn.
+class WorkerLeaseRecord(Base):
+    __tablename__ = "worker_lease"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    owner: Mapped[str]
+    expires_at: Mapped[float]

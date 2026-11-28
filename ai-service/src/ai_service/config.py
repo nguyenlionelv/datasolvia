@@ -1,18 +1,26 @@
-"""Đọc cấu hình model, key và runtime
-"""
-
+import math
 import os
 from dataclasses import dataclass
 from pathlib import Path
 
 
-MAX_UPLOAD_BYTES = 10_000_000 # 10 MB
-MAX_CSV_ROWS = 50_000 # 50k rows
-MAX_CSV_COLUMNS = 100 # 100 columns
+MAX_UPLOAD_BYTES = 10_000_000
+MAX_CSV_ROWS = 50_000
+MAX_CSV_COLUMNS = 100
+
 
 @dataclass(frozen=True)
 class Settings:
     runtime_dir: Path
+    worker_poll_seconds: float = 0.25
+    worker_lease_seconds: float = 15
+
+    # Kiểm tra các giá trị cấu hình để đảm bảo chúng hợp lệ
+    def __post_init__(self):
+        if not math.isfinite(self.worker_poll_seconds) or self.worker_poll_seconds <= 0:
+            raise ValueError("WORKER_POLL_SECONDS phải lớn hơn 0.")
+        if not math.isfinite(self.worker_lease_seconds) or self.worker_lease_seconds < 3:
+            raise ValueError("WORKER_LEASE_SECONDS phải từ 3 giây trở lên.")
 
     @property
     def db_dir(self) -> Path:
@@ -34,12 +42,15 @@ class Settings:
     def artifacts_dir(self) -> Path:
         return self.runtime_dir / "artifacts"
 
+
 def load_settings() -> Settings:
     runtime_value = os.getenv("RUNTIME_DIR", "runtime").strip()
-
     if not runtime_value:
         raise ValueError("RUNTIME_DIR không được để trống.")
 
     runtime_dir = Path(runtime_value).expanduser().resolve()
-
-    return Settings(runtime_dir=runtime_dir)
+    return Settings(
+        runtime_dir=runtime_dir,
+        worker_poll_seconds=float(os.getenv("WORKER_POLL_SECONDS", "0.25")),
+        worker_lease_seconds=float(os.getenv("WORKER_LEASE_SECONDS", "15")),
+    )

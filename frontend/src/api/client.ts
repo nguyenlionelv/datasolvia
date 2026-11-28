@@ -2,11 +2,15 @@ import {
   isAPIErrorResponse,
   isDatasetResponse,
   isRunResponse,
+  isRunAccepted,
   isSessionResponse,
   isUploadAccepted,
   type CreateSessionRequest,
   type DatasetResponse,
   type RunResponse,
+  type RunAccepted,
+  type SubmitInputRequest,
+  type CreateMessageRequest,
   type SessionResponse,
   type UploadAccepted,
 } from "@data-agent/contracts";
@@ -29,7 +33,7 @@ export type RequestOptions = {
   idempotencyKey?: string;
 };
 
-async function request<T>(path: string, expectedStatus: number,
+async function request<T>(path: string, expectedStatus: number | readonly number[],
   guard: (value: unknown) => value is T, init: RequestInit,
   options: RequestOptions = {}): Promise<T> {
   const headers = new Headers(init.headers);
@@ -80,7 +84,11 @@ async function request<T>(path: string, expectedStatus: number,
     throw new ApiError(`Dịch vụ trả về lỗi HTTP ${response.status}.`, "HTTP_ERROR", response.status);
   }
 
-  if (response.status !== expectedStatus || !guard(payload)) {
+  const acceptedStatus = typeof expectedStatus === "number"
+    ? response.status === expectedStatus
+    : expectedStatus.includes(response.status);
+
+  if (!acceptedStatus || !guard(payload)) {
     throw new ApiError("Phản hồi từ dịch vụ chưa đúng hợp đồng dữ liệu.", "INVALID_RESPONSE", response.status);
   }
 
@@ -107,4 +115,38 @@ export function getDataset(datasetId: string, options: RequestOptions = {}): Pro
 
 export function getRun(runId: string, options: RequestOptions = {}): Promise<RunResponse> {
   return request(`/runs/${encodeURIComponent(runId)}`, 200, isRunResponse, { method: "GET" }, options);
+}
+
+export function getSession(sessionId: string, options: RequestOptions = {}): Promise<SessionResponse> {
+  return request(`/sessions/${encodeURIComponent(sessionId)}`, 200, isSessionResponse, { method: "GET" }, options);
+}
+
+export function cancelRun(runId: string, options: RequestOptions = {}): Promise<RunResponse> {
+  return request(`/runs/${encodeURIComponent(runId)}/cancel`, [200, 202], isRunResponse,
+    { method: "POST" },
+    { ...options, idempotencyKey: options.idempotencyKey ?? crypto.randomUUID() });
+}
+
+export function submitRunInput(
+  runId: string,
+  body: SubmitInputRequest,
+  options: RequestOptions = {},
+): Promise<RunAccepted> {
+  return request(`/runs/${encodeURIComponent(runId)}/input`, 202, isRunAccepted, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  }, { ...options, idempotencyKey: options.idempotencyKey ?? crypto.randomUUID() });
+}
+
+export function createMessage(
+  sessionId: string,
+  body: CreateMessageRequest,
+  options: RequestOptions = {},
+): Promise<RunAccepted> {
+  return request(`/sessions/${encodeURIComponent(sessionId)}/messages`, 202, isRunAccepted, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  }, { ...options, idempotencyKey: options.idempotencyKey ?? crypto.randomUUID() });
 }

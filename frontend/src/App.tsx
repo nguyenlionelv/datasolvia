@@ -47,7 +47,7 @@ export default function App() {
   }
 
   function newProject() {
-    if (importer.session && !window.confirm("Tạo Project mới? Giao diện sẽ mở một workspace trống. Dữ liệu đã gửi vẫn được giữ, nhưng việc mở lại Project cũ chưa được triển khai.")) {
+    if ((importer.session || importer.accepted) && !window.confirm("Tạo Project mới? Giao diện sẽ mở workspace trống và bỏ liên kết mở lại tác vụ gần nhất trên trình duyệt này. Dữ liệu đã gửi vẫn được giữ trên hệ thống.")) {
       return;
     }
 
@@ -63,7 +63,7 @@ export default function App() {
   const context = importer.phase === "ready"
     ? "Đã nhập CSV hợp lệ. Metadata, schema và preview đã có trong Dataset."
     : importer.accepted
-      ? importer.phase === "failed" ? "Nhập CSV chưa thành công. Xem lỗi trong Dataset." : "CSV đã được tiếp nhận. Dataset chỉ sẵn sàng khi kiểm tra hoàn tất."
+      ? importer.phase === "cancelled" ? "Tác vụ nhập CSV đã được hủy." : importer.phase === "failed" ? "Nhập CSV chưa thành công. Xem lỗi trong Dataset." : "CSV đã được tiếp nhận. Dataset chỉ sẵn sàng khi kiểm tra hoàn tất."
       : "CSV tối đa 10 MB, 50.000 dòng và 100 cột.";
 
   return (

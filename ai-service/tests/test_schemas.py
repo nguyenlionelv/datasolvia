@@ -718,6 +718,8 @@ def test_openapi_exposes_contract_without_placeholder_routes():
     assert set(schema["paths"]) == {
         "/internal/v1/health", "/internal/v1/sessions", "/internal/v1/sessions/{session_id}",
         "/internal/v1/datasets", "/internal/v1/datasets/{dataset_id}", "/internal/v1/runs/{run_id}",
+        "/internal/v1/runs/{run_id}/events", "/internal/v1/runs/{run_id}/cancel",
+        "/internal/v1/runs/{run_id}/input", "/internal/v1/sessions/{session_id}/messages",
     }
     components = schema["components"]["schemas"]
     for name in [

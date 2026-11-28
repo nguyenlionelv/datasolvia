@@ -1,7 +1,7 @@
 """Kết nối SQLite và transaction
 """
 
-from sqlalchemy import event
+from sqlalchemy import event, text
 from sqlalchemy.engine import URL
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
@@ -47,3 +47,10 @@ def create_session_factory(
         bind=engine,
         expire_on_commit=False,
     )
+
+# API và worker cùng gọi hàm này khi khởi động; các bảng đã có được giữ nguyên.
+async def initialize_database(engine: AsyncEngine):
+    async with engine.begin() as connection:
+        # Lấy quyền ghi trước để hai tiến trình không cùng tạo một bảng khi khởi động.
+        await connection.execute(text("BEGIN IMMEDIATE"))
+        await connection.run_sync(Base.metadata.create_all)

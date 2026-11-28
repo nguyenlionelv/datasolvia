@@ -14,6 +14,8 @@ class Settings:
     runtime_dir: Path
     worker_poll_seconds: float = 0.25
     worker_lease_seconds: float = 15
+    sandbox_image: str | None = None
+    sandbox_runtime_dir: str | None = None
 
     # Kiểm tra các giá trị cấu hình để đảm bảo chúng hợp lệ
     def __post_init__(self):
@@ -53,4 +55,6 @@ def load_settings() -> Settings:
         runtime_dir=runtime_dir,
         worker_poll_seconds=float(os.getenv("WORKER_POLL_SECONDS", "0.25")),
         worker_lease_seconds=float(os.getenv("WORKER_LEASE_SECONDS", "15")),
+        sandbox_image=os.getenv("SANDBOX_IMAGE", "").strip() or None,
+        sandbox_runtime_dir=os.getenv("SANDBOX_RUNTIME_DIR", "").strip() or None,
     )

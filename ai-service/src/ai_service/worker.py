@@ -1,4 +1,5 @@
 import asyncio
+from functools import partial
 import json
 import logging
 import os
@@ -7,7 +8,14 @@ import signal
 import sys
 from uuid import uuid4
 
+import docker
+
 from ai_service.config import Settings, load_settings
+from ai_service.execution.code_validator import validate_code
+from ai_service.execution.output_sanitizer import sanitize_output
+from ai_service.execution.sandbox_manager import (
+    SandboxLimits, SandboxManager, SandboxResult, SandboxTask,
+)
 from ai_service.persistence.database import create_database_engine, create_session_factory, initialize_database
 from ai_service.persistence.jobs import Job, JobOutcome, JobQueue
 from ai_service.persistence.models import DatasetRecord
@@ -15,6 +23,7 @@ from ai_service.persistence.storage import Storage
 from ai_service.schemas.runs import RunResult
 from ai_service.service.errors import ServiceError
 from ai_service.service.ingestion import IngestionService
+from ai_service.tools.python_executor import PythonExecutor
 
 # Khóa WorkerLock được sử dụng trong hàm serve() của lớp Worker
 # để đảm bảo rằng chỉ có một tiến trình đang chạy tại một thời điểm.
@@ -49,7 +58,11 @@ thời điểm, và nó có thể xử lý các loại tác vụ khác nhau.
 
 """
 class Worker:
-    def __init__(self, settings: Settings, sessions, handlers=None):
+    def __init__(
+        self, settings: Settings, sessions, handlers=None,
+        sandbox: SandboxManager | None = None,
+    ):
+        self.sandbox = sandbox
         self.settings = settings # Cấu hình
         self.sessions = sessions # List Session
         self.storage = Storage(settings)
@@ -58,6 +71,16 @@ class Worker:
         self.owner = str(uuid4()) # Mỗi Worker sẽ có một ID duy nhất để xác định các tác vụ mà nó đang xử lý
         self.stopping = asyncio.Event() # Sự kiện asyncio cho phép dừng Worker một cách an toàn, giúp dễ quản lý hơn
         self.handlers = handlers or {"ingestion": self.import_csv, "agent": self.agent_unavailable}
+
+    async def execute_python(
+        self,
+        task: SandboxTask,
+        limits: SandboxLimits | None = None,
+    ) -> SandboxResult:
+        if self.sandbox is None:
+            raise ServiceError(503, "SANDBOX_NOT_CONFIGURED", "Sandbox chưa được cấu hình.")
+
+        return await PythonExecutor(self.sandbox).execute(task, limits)
 
     async def agent_unavailable(self, job: Job) -> JobOutcome:
         raise ServiceError(503, "AGENT_NOT_CONFIGURED", "Agent chưa được triển khai; hãy hoàn thiện SYS-06 đến SYS-08.")
@@ -178,6 +201,8 @@ class Worker:
         try:
             while not self.stopping.is_set():
                 if lock.acquire():
+                    if self.sandbox is not None:
+                        await asyncio.to_thread(self.sandbox.cleanup_run)
                     break
                 await asyncio.sleep(self.settings.worker_poll_seconds)
 
@@ -195,10 +220,31 @@ async def run_worker():
     settings = load_settings()
     # B2. Tạo engine kết nối cơ sở dữ liệu và khởi tạo các bảng
     engine = create_database_engine(settings)
+    docker_client = None
     try:
         await initialize_database(engine)
         # B3. Tạo 1 đối tượng Worker và bắt đầu các tác vụ từ hàng đợi
-        worker = Worker(settings, create_session_factory(engine))
+        sandbox = None
+        if settings.sandbox_image is not None:
+            docker_client = docker.from_env(timeout=5)
+            daemon_runtime = settings.sandbox_runtime_dir or str(settings.runtime_dir)
+            if settings.sandbox_runtime_dir is None and Path("/.dockerenv").exists():
+                container = docker_client.containers.get(os.environ["HOSTNAME"])
+                daemon_runtime = next(
+                    mount["Source"] for mount in container.attrs["Mounts"]
+                    if mount["Destination"] == str(settings.runtime_dir)
+                )
+
+            sandbox = SandboxManager(
+                docker_client, settings.sandbox_image, settings.runtime_dir, daemon_runtime,
+                validate_code=validate_code,
+                sanitize_output=partial(
+                    sanitize_output,
+                    secrets=[os.getenv("GOOGLE_API_KEY", ""), os.getenv("OPENAI_API_KEY", "")],
+                    host_paths=[settings.runtime_dir, daemon_runtime],
+                ),
+            )
+        worker = Worker(settings, create_session_factory(engine), sandbox=sandbox)
         loop = asyncio.get_running_loop()
         for signum in (signal.SIGINT, signal.SIGTERM):
             try:
@@ -207,6 +253,8 @@ async def run_worker():
                 signal.signal(signum, lambda number, frame: loop.call_soon_threadsafe(worker.stopping.set))
         await worker.serve()
     finally:
+        if docker_client is not None:
+            docker_client.close()
         await engine.dispose()
 
 

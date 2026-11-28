@@ -1,6 +1,7 @@
 import type { components } from "./generated.js";
 
 export * from "./ingestion.js";
+export * from "./runs.js";
 
 export type AIServiceHealth = Required<components["schemas"]["HealthResponse"]>;
 

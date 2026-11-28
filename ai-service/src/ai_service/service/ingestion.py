@@ -2,6 +2,9 @@ import csv
 import hashlib
 import io
 import json
+import time
+
+from sqlalchemy import select
 from uuid import uuid4
 
 import pandas as pd
@@ -95,11 +98,13 @@ class IngestionService:
             replay = await repository.replay("create_session", key, request_hash)
             if replay is not None:
                 return SessionResponse.model_validate(replay)
+
             dataset_id = body.get("dataset_id")
             if dataset_id is not None:
                 dataset = await repository.require(DatasetRecord, dataset_id)
                 if dataset.status != "ready":
                     raise ServiceError(409, "DATASET_NOT_READY", "Dataset chưa sẵn sàng.")
+
             record = SessionRecord(id=str(uuid4()), dataset_id=dataset_id)
             session.add(record)
             response = SessionResponse(session_id=record.id, dataset_id=dataset_id)
@@ -108,11 +113,12 @@ class IngestionService:
             return response
 
     async def import_csv(self, session_id: str, filename: str, content: bytes, key: str) -> UploadAccepted:
+        from ai_service.persistence.jobs import TERMINAL, append_event
+        from ai_service.persistence.models import JobRecord
+
         original_hash = hashlib.sha256(content).hexdigest()
         request_hash = fingerprint({"session_id": session_id, "filename": filename, "sha256": original_hash})
         dataset_id = str(uuid4())
-        version_id = str(uuid4())
-        files_created = False
 
         async with self.sessions() as session:
             repository = Repository(session)
@@ -120,68 +126,61 @@ class IngestionService:
             replay = await repository.replay("upload_dataset", key, request_hash)
             if replay is not None:
                 return UploadAccepted.model_validate(replay)
+
             owner = await repository.require(SessionRecord, session_id)
-            if owner.dataset_id is not None:
-                raise ServiceError(409, "SESSION_HAS_DATASET", "Session đã có dataset; hãy tạo session mới.")
+            active = await session.scalar(select(RunRecord.id).where(
+                RunRecord.session_id == session_id, RunRecord.status.not_in(TERMINAL),
+            ).limit(1))
+            if owner.dataset_id is not None or active is not None:
+                raise ServiceError(409, "SESSION_HAS_DATASET", "Session đã có dataset hoặc đang nhập CSV.")
 
             run_id = str(uuid4())
-            dataset = DatasetRecord(
-                id=dataset_id, import_run_id=run_id, filename=filename, size_bytes=len(content),
-            )
-            run = RunRecord(id=run_id, session_id=session_id, dataset_id=dataset_id)
-            session.add(dataset)
-            await session.flush()
-            session.add(run)
-            await session.flush()
-
+            original_key = await run_in_threadpool(self.storage.save_original, dataset_id, content)
             try:
-                frame = await run_in_threadpool(parse_csv, content)
-                preview = make_preview(frame, version_id)
-                original_key, snapshot_key, snapshot_hash = await run_in_threadpool(
-                    self.storage.save_initial, dataset_id, version_id, content, frame,
+                dataset = DatasetRecord(
+                    id=dataset_id, import_run_id=run_id, filename=filename,
+                    size_bytes=len(content), original_key=original_key, original_sha256=original_hash,
                 )
-                files_created = True
-                columns = [column.model_dump(mode="json") for column in preview.columns]
-                session.add(VersionRecord(
-                    id=version_id, dataset_id=dataset_id, created_by_run_id=run_id,
-                    snapshot_key=snapshot_key, sha256=snapshot_hash,
-                    row_id_column=frame.index.name, row_count=len(frame),
-                    column_count=len(frame.columns), columns=columns,
+                session.add(dataset)
+                await session.flush()
+                session.add(RunRecord(id=run_id, session_id=session_id, dataset_id=dataset_id, status="queued"))
+                await session.flush()
+                session.add(JobRecord(
+                    run_id=run_id, kind="ingestion", thread_id=run_id, created_at=time.time(),
+                    payload={"dataset_id": dataset_id, "version_id": str(uuid4()), "original_key": original_key},
                 ))
-                dataset.status = "ready"
-                dataset.current_version_id = version_id
-                dataset.revision = 1
-                dataset.row_count = len(frame)
-                dataset.column_count = len(frame.columns)
-                dataset.columns = columns
-                dataset.preview = preview.model_dump(mode="json")
-                dataset.original_key = original_key
-                dataset.original_sha256 = original_hash
-                owner.dataset_id = dataset_id
-                run.status = "succeeded"
-                run.output_version_id = version_id
-                run.result = RunResult(
-                    text="Đã nhập CSV và tạo phiên bản dữ liệu ban đầu.",
-                    metrics={"row_count": len(frame), "column_count": len(frame.columns)},
-                    tables=[preview], charts=[], artifacts=[], warnings=[], suggested_next_steps=[],
-                ).model_dump(mode="json")
-            except ServiceError as error:
-                failure = {"code": error.code, "message": error.message, "retryable": error.retryable}
-                dataset.status = "failed"
-                dataset.error = failure
-                run.status = "failed"
-                run.error = failure
-            except Exception:
-                if files_created:
-                    self.storage.discard_initial(dataset_id, version_id)
-                raise
-
-            response = UploadAccepted(session_id=session_id, dataset_id=dataset_id, run_id=run_id)
-            repository.remember("upload_dataset", key, request_hash, response.model_dump(mode="json"))
-            try:
+                response = UploadAccepted(session_id=session_id, dataset_id=dataset_id, run_id=run_id)
+                repository.remember("upload_dataset", key, request_hash, response.model_dump(mode="json"))
+                await append_event(session, run_id, "status", "queued")
                 await session.commit()
             except Exception:
-                if files_created:
-                    self.storage.discard_initial(dataset_id, version_id)
+                self.storage.discard_original(dataset_id)
                 raise
             return response
+
+    async def publish(self, session, job, outcome):
+        imported = outcome.imported
+        preview = TableData.model_validate(imported["preview"])
+        payload = job.payload
+        dataset = await session.get(DatasetRecord, payload["dataset_id"])
+        run = await session.get(RunRecord, job.run_id)
+        owner = await session.get(SessionRecord, run.session_id)
+        snapshot_key, snapshot_hash = self.storage.publish_snapshot(
+            imported["snapshot_key"], dataset.id, payload["version_id"],
+        )
+        columns = [column.model_dump(mode="json") for column in preview.columns]
+        session.add(VersionRecord(
+            id=payload["version_id"], dataset_id=dataset.id, created_by_run_id=run.id,
+            snapshot_key=snapshot_key, sha256=snapshot_hash,
+            row_id_column=imported["row_id_column"], row_count=preview.total_rows,
+            column_count=len(columns), columns=columns,
+        ))
+        dataset.status = "ready"
+        dataset.current_version_id = payload["version_id"]
+        dataset.revision = 1
+        dataset.row_count = preview.total_rows
+        dataset.column_count = len(columns)
+        dataset.columns = columns
+        dataset.preview = preview.model_dump(mode="json")
+        owner.dataset_id = dataset.id
+        run.output_version_id = payload["version_id"]

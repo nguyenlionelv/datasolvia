@@ -3,6 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ai_service.persistence.models import (
     DatasetRecord,
+    JobRecord,
     IdempotencyRecord,
     RunRecord,
     SessionRecord,
@@ -66,14 +67,15 @@ class Repository:
 
     async def get_run(self, run_id: str) -> RunResponse:
         record = await self.require(RunRecord, run_id)
+        job = await self.session.get(JobRecord, run_id)
         return RunResponse(
             session_id=record.session_id,
             run_id=record.id,
             status=record.status,
-            input_version_id=None,
+            input_version_id=job.payload.get("input_version_id") if job is not None else None,
             output_version_id=record.output_version_id,
             readiness="not_applicable",
             result=record.result,
             error=record.error,
-            pending_input=None,
+            pending_input=job.pending_input if job is not None else None,
         )

@@ -286,6 +286,271 @@
           }
         }
       }
+    },
+    "/internal/v1/runs/{run_id}/cancel": {
+      "post": {
+        "tags": [
+          "runs"
+        ],
+        "summary": "Cancel Run",
+        "operationId": "cancel_run_internal_v1_runs__run_id__cancel_post",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "\\S",
+              "title": "Run Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "\\S",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunResponse"
+                }
+              }
+            }
+          },
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunResponse"
+                }
+              }
+            },
+            "description": "Accepted"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/v1/runs/{run_id}/input": {
+      "post": {
+        "tags": [
+          "runs"
+        ],
+        "summary": "Submit Input",
+        "operationId": "submit_input_internal_v1_runs__run_id__input_post",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "\\S",
+              "title": "Run Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "\\S",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitInputRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunAccepted"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/v1/runs/{run_id}/events": {
+      "get": {
+        "tags": [
+          "runs"
+        ],
+        "summary": "Get Events",
+        "operationId": "get_events_internal_v1_runs__run_id__events_get",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "\\S",
+              "title": "Run Id"
+            }
+          },
+          {
+            "name": "Last-Event-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "pattern": "\\S"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Last-Event-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/v1/sessions/{session_id}/messages": {
+      "post": {
+        "tags": [
+          "messages"
+        ],
+        "summary": "Create Message",
+        "operationId": "create_message_internal_v1_sessions__session_id__messages_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "\\S",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "\\S",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateMessageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunAccepted"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -476,6 +741,53 @@
           "aggregation"
         ],
         "title": "ChartData",
+        "type": "object"
+      },
+      "CreateMessageRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Text",
+            "type": "string"
+          },
+          "dataset_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Dataset Id",
+            "type": "string"
+          },
+          "input_version_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Input Version Id",
+            "type": "string"
+          },
+          "expected_revision": {
+            "minimum": 0,
+            "title": "Expected Revision",
+            "type": "integer"
+          },
+          "mode": {
+            "enum": [
+              "analysis",
+              "preparation"
+            ],
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "dataset_id",
+          "input_version_id",
+          "expected_revision",
+          "mode"
+        ],
+        "title": "CreateMessageRequest",
         "type": "object"
       },
       "CreateSessionRequest": {
@@ -708,6 +1020,31 @@
         "title": "PendingInput",
         "type": "object"
       },
+      "RunAccepted": {
+        "additionalProperties": false,
+        "properties": {
+          "session_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "run_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "session_id",
+          "run_id"
+        ],
+        "title": "RunAccepted",
+        "type": "object"
+      },
       "RunResponse": {
         "additionalProperties": false,
         "properties": {
@@ -927,6 +1264,30 @@
           "dataset_id"
         ],
         "title": "SessionResponse",
+        "type": "object"
+      },
+      "SubmitInputRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "question_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Question Id",
+            "type": "string"
+          },
+          "answer": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Answer",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question_id",
+          "answer"
+        ],
+        "title": "SubmitInputRequest",
         "type": "object"
       },
       "TableColumn": {
@@ -2090,53 +2451,6 @@
           }
         },
         "title": "CorrelationParameters",
-        "type": "object"
-      },
-      "CreateMessageRequest": {
-        "additionalProperties": false,
-        "properties": {
-          "text": {
-            "minLength": 1,
-            "pattern": "\\S",
-            "title": "Text",
-            "type": "string"
-          },
-          "dataset_id": {
-            "maxLength": 128,
-            "minLength": 1,
-            "pattern": "\\S",
-            "title": "Dataset Id",
-            "type": "string"
-          },
-          "input_version_id": {
-            "maxLength": 128,
-            "minLength": 1,
-            "pattern": "\\S",
-            "title": "Input Version Id",
-            "type": "string"
-          },
-          "expected_revision": {
-            "minimum": 0,
-            "title": "Expected Revision",
-            "type": "integer"
-          },
-          "mode": {
-            "enum": [
-              "analysis",
-              "preparation"
-            ],
-            "title": "Mode",
-            "type": "string"
-          }
-        },
-        "required": [
-          "text",
-          "dataset_id",
-          "input_version_id",
-          "expected_revision",
-          "mode"
-        ],
-        "title": "CreateMessageRequest",
         "type": "object"
       },
       "DatasetBinding": {
@@ -4298,31 +4612,6 @@
         "title": "RobustScaleParameters",
         "type": "object"
       },
-      "RunAccepted": {
-        "additionalProperties": false,
-        "properties": {
-          "session_id": {
-            "maxLength": 128,
-            "minLength": 1,
-            "pattern": "\\S",
-            "title": "Session Id",
-            "type": "string"
-          },
-          "run_id": {
-            "maxLength": 128,
-            "minLength": 1,
-            "pattern": "\\S",
-            "title": "Run Id",
-            "type": "string"
-          }
-        },
-        "required": [
-          "session_id",
-          "run_id"
-        ],
-        "title": "RunAccepted",
-        "type": "object"
-      },
       "SSEEvent_ToolOutput_": {
         "discriminator": {
           "mapping": {
@@ -4890,30 +5179,6 @@
           "payload"
         ],
         "title": "StatusEvent",
-        "type": "object"
-      },
-      "SubmitInputRequest": {
-        "additionalProperties": false,
-        "properties": {
-          "question_id": {
-            "maxLength": 128,
-            "minLength": 1,
-            "pattern": "\\S",
-            "title": "Question Id",
-            "type": "string"
-          },
-          "answer": {
-            "minLength": 1,
-            "pattern": "\\S",
-            "title": "Answer",
-            "type": "string"
-          }
-        },
-        "required": [
-          "question_id",
-          "answer"
-        ],
-        "title": "SubmitInputRequest",
         "type": "object"
       },
       "TextDeltaEvent": {

@@ -106,6 +106,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/internal/v1/runs/{run_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Run */
+        post: operations["cancel_run_internal_v1_runs__run_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/internal/v1/runs/{run_id}/input": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit Input */
+        post: operations["submit_input_internal_v1_runs__run_id__input_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/internal/v1/runs/{run_id}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Events */
+        get: operations["get_events_internal_v1_runs__run_id__events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/internal/v1/sessions/{session_id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Message */
+        post: operations["create_message_internal_v1_sessions__session_id__messages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -157,6 +225,22 @@ export interface components {
             aggregation: {
                 [key: string]: string | number | boolean | null;
             };
+        };
+        /** CreateMessageRequest */
+        CreateMessageRequest: {
+            /** Text */
+            text: string;
+            /** Dataset Id */
+            dataset_id: string;
+            /** Input Version Id */
+            input_version_id: string;
+            /** Expected Revision */
+            expected_revision: number;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "analysis" | "preparation";
         };
         /** CreateSessionRequest */
         CreateSessionRequest: {
@@ -233,6 +317,13 @@ export interface components {
             /** Question */
             question: string;
         };
+        /** RunAccepted */
+        RunAccepted: {
+            /** Session Id */
+            session_id: string;
+            /** Run Id */
+            run_id: string;
+        };
         /** RunResponse */
         RunResponse: {
             /** Session Id */
@@ -282,6 +373,13 @@ export interface components {
             session_id: string;
             /** Dataset Id */
             dataset_id: string | null;
+        };
+        /** SubmitInputRequest */
+        SubmitInputRequest: {
+            /** Question Id */
+            question_id: string;
+            /** Answer */
+            answer: string;
         };
         /** TableColumn */
         TableColumn: {
@@ -708,22 +806,6 @@ export interface components {
              * @enum {string}
              */
             alternative: "two-sided" | "less" | "greater";
-        };
-        /** CreateMessageRequest */
-        CreateMessageRequest: {
-            /** Text */
-            text: string;
-            /** Dataset Id */
-            dataset_id: string;
-            /** Input Version Id */
-            input_version_id: string;
-            /** Expected Revision */
-            expected_revision: number;
-            /**
-             * Mode
-             * @enum {string}
-             */
-            mode: "analysis" | "preparation";
         };
         /** DatasetBinding */
         DatasetBinding: {
@@ -1493,13 +1575,6 @@ export interface components {
              */
             with_scaling: boolean;
         };
-        /** RunAccepted */
-        RunAccepted: {
-            /** Session Id */
-            session_id: string;
-            /** Run Id */
-            run_id: string;
-        };
         /** SSEEvent[ToolOutput] */
         SSEEvent_ToolOutput_: components["schemas"]["StatusEvent"] | components["schemas"]["TextDeltaEvent"] | components["schemas"]["ToolResultEvent_ToolOutput_"] | components["schemas"]["ChartReadyEvent"] | components["schemas"]["ArtifactReadyEvent"] | components["schemas"]["InputRequiredEvent"] | components["schemas"]["ErrorEvent"] | components["schemas"]["DoneEvent"];
         /** ScaleInput */
@@ -1697,13 +1772,6 @@ export interface components {
              * @enum {string}
              */
             payload: "queued" | "running" | "waiting_input" | "succeeded" | "failed" | "cancelled";
-        };
-        /** SubmitInputRequest */
-        SubmitInputRequest: {
-            /** Question Id */
-            question_id: string;
-            /** Answer */
-            answer: string;
         };
         /** TextDeltaEvent */
         TextDeltaEvent: {
@@ -2115,6 +2183,155 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RunResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_run_internal_v1_runs__run_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunResponse"];
+                };
+            };
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_input_internal_v1_runs__run_id__input_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitInputRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunAccepted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_events_internal_v1_runs__run_id__events_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Last-Event-ID"?: string | null;
+            };
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_message_internal_v1_sessions__session_id__messages_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateMessageRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunAccepted"];
                 };
             };
             /** @description Validation Error */

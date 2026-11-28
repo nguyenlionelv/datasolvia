@@ -12,6 +12,7 @@ from ai_service.config import MAX_UPLOAD_BYTES, Settings
 from ai_service.main import create_app
 from ai_service.service.errors import ServiceError
 from ai_service.service.ingestion import parse_csv
+from ai_service.worker import Worker
 
 
 def create_session(client, key="session-key"):
@@ -29,6 +30,12 @@ def upload(client, session_id, content, key="upload-key"):
     )
 
 
+def finish_import(client, settings):
+    worker = Worker(settings, client.app.state.sessions)
+    assert client.portal.call(worker.run_once)
+    client.portal.call(worker.queue.release, worker.owner)
+
+
 def test_import_and_idempotency_survive_restart(tmp_path):
     settings = Settings(tmp_path)
     content = b'age,label\r\n32,0\r\n,1\r\n'
@@ -38,6 +45,8 @@ def test_import_and_idempotency_survive_restart(tmp_path):
         assert accepted.status_code == 202
         assert accepted.headers["X-Request-ID"] == "ingestion-test"
         ids = accepted.json()
+        assert client.get(f"/internal/v1/runs/{ids['run_id']}").json()['status'] == 'queued'
+        finish_import(client, settings)
         dataset = client.get(f"/internal/v1/datasets/{ids['dataset_id']}").json()
         assert dataset["status"] == "ready"
         assert dataset["row_count"] == 2
@@ -70,6 +79,7 @@ def test_invalid_csv_has_failed_run_and_no_published_files(tmp_path):
         response = upload(client, session_id, b"a,b\n1\n")
         assert response.status_code == 202
         ids = response.json()
+        finish_import(client, Settings(tmp_path))
         dataset = client.get(f"/internal/v1/datasets/{ids['dataset_id']}").json()
         run = client.get(f"/internal/v1/runs/{ids['run_id']}").json()
         assert dataset["status"] == run["status"] == "failed"
@@ -77,7 +87,7 @@ def test_invalid_csv_has_failed_run_and_no_published_files(tmp_path):
         assert dataset["preview"] is None and dataset["columns"] == []
         assert run["output_version_id"] is None
         assert run["error"]["code"] == "INVALID_CSV"
-    assert not list(tmp_path.rglob("*.csv"))
+    assert len(list(tmp_path.rglob("*.csv"))) == 1
     assert not list(tmp_path.rglob("*.parquet"))
 
 
@@ -106,4 +116,5 @@ def test_upload_boundary_and_api_errors(tmp_path):
         response = upload(client, session_id, content)
         assert response.status_code == 202
         ids = response.json()
+        finish_import(client, Settings(tmp_path))
         assert client.get(f"/internal/v1/runs/{ids['run_id']}").json()["status"] == "succeeded"

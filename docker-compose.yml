@@ -54,12 +54,20 @@ services:
       context: .
       dockerfile: ai-service/Dockerfile
     command: ["python", "-m", "ai_service.worker"]
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 15s
+    depends_on:
+      ai-service:
+        condition: service_healthy
     environment:
       RUNTIME_DIR: /app/runtime
+      WORKER_POLL_SECONDS: ${WORKER_POLL_SECONDS:-0.25}
+      WORKER_LEASE_SECONDS: ${WORKER_LEASE_SECONDS:-15}
       LLM_PROVIDER: ${LLM_PROVIDER:-gemini}
       LLM_MODEL: ${LLM_MODEL:-gemini-3.8-flash}
       GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
     volumes: ["./runtime:/app/runtime"]
-# Worker chưa triển khai; không bật profile này trước SYS-04/SYS-05.
+# Worker xử lý hàng đợi SQLite; bật bằng profile worker.
 # Chưa cấp Docker socket; quyền và giới hạn executor phải triển khai ở SYS-05.

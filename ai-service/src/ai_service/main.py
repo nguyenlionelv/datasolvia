@@ -9,14 +9,15 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import OperationalError
 from starlette.exceptions import HTTPException
 
-from ai_service.api import datasets, health, runs, sessions
+from ai_service.api import datasets, health, messages, runs, sessions
 from ai_service.config import Settings, load_settings
-from ai_service.persistence.database import Base, create_database_engine, create_session_factory
+from ai_service.persistence.database import create_database_engine, create_session_factory, initialize_database
 from ai_service.persistence.storage import Storage
 from ai_service.schemas.common import APIErrorResponse, ToolError
 from ai_service.schemas.openapi import include_contract_schemas
 from ai_service.service.errors import ServiceError
 from ai_service.service.ingestion import IngestionService
+from ai_service.service.runs import RunService
 
 
 def error_response(request: Request, error: ServiceError) -> JSONResponse:
@@ -30,12 +31,13 @@ def error_response(request: Request, error: ServiceError) -> JSONResponse:
 def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
+        # Initialize the database and services using
         configured = settings or load_settings()
         engine = create_database_engine(configured)
         try:
-            async with engine.begin() as connection:
-                await connection.run_sync(Base.metadata.create_all)
+            await initialize_database(engine)
             app.state.sessions = create_session_factory(engine)
+            app.state.runs = RunService(app.state.sessions)
             app.state.storage = Storage(configured)
             app.state.ingestion = IngestionService(app.state.sessions, app.state.storage)
             yield
@@ -75,7 +77,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def database_error(request: Request, error: OperationalError):
         return error_response(request, ServiceError(503, "DATABASE_UNAVAILABLE", "Database tạm thời không sẵn sàng.", True))
 
-    for router in (health.router, sessions.router, datasets.router, runs.router):
+    for router in (health.router, sessions.router, datasets.router, runs.router, messages.router):
         app.include_router(router, prefix="/internal/v1")
     include_contract_schemas(app)
     return app

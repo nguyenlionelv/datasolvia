@@ -155,3 +155,29 @@ class ModelAttemptRecord(Base):
     output_tokens: Mapped[int | None]
     total_tokens: Mapped[int | None]
     error_code: Mapped[str | None]
+
+# lưu lại các lượt hỏi đáp trong một phiên làm việc, phục vụ cho việc tóm tắt bộ nhớ
+class ConversationTurnRecord(Base):
+    __tablename__ = "conversation_turns"
+
+    run_id: Mapped[str] = mapped_column(ForeignKey("runs.id"), primary_key=True)
+    dataset_id: Mapped[str] = mapped_column(ForeignKey("datasets.id"), index=True)
+    session_id: Mapped[str] = mapped_column(ForeignKey("sessions.id"))
+    version_id: Mapped[str] = mapped_column(ForeignKey("versions.id"))
+    sequence: Mapped[int]
+    question: Mapped[str]
+    answer: Mapped[str]
+    status: Mapped[str]
+
+# lưu tóm tắt cuộc hội thoại
+# khi lịch sử dài thì sẽ tóm tắt lại để cung cấp ngữ cảnh cho các lượt hỏi đáp tiếp theo 
+# tránh vượt quá giới hạn token của model
+class MemorySummaryRecord(Base):
+    __tablename__ = "memory_summaries"
+
+    dataset_id: Mapped[str] = mapped_column(ForeignKey("datasets.id"), primary_key=True)
+    entries: Mapped[list] = mapped_column(JSON, default=list)
+    sources: Mapped[list] = mapped_column(JSON, default=list)
+    last_summarized_seq: Mapped[int] = mapped_column(default=0)
+    revision: Mapped[int] = mapped_column(default=0)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)

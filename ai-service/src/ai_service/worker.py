@@ -63,6 +63,8 @@ class Worker:
         sandbox: SandboxManager | None = None,
     ):
         self.sandbox = sandbox
+        self.models = None
+        self.agent = None
         self.settings = settings # Cấu hình
         self.sessions = sessions # List Session
         self.storage = Storage(settings)
@@ -70,7 +72,16 @@ class Worker:
         self.queue = JobQueue(sessions, settings.worker_lease_seconds)
         self.owner = str(uuid4()) # Mỗi Worker sẽ có một ID duy nhất để xác định các tác vụ mà nó đang xử lý
         self.stopping = asyncio.Event() # Sự kiện asyncio cho phép dừng Worker một cách an toàn, giúp dễ quản lý hơn
-        self.handlers = handlers or {"ingestion": self.import_csv, "agent": self.agent_unavailable}
+        # handles là dict ánh xạ kind tác vụ với hàm xử lý tương ứng
+        self.handlers = handlers or {"ingestion": self.import_csv, "agent": self.run_agent}
+
+    def get_models(self):
+        if self.models is None:
+            from ai_service.agent.llm.factory import create_orchestrator
+            from ai_service.persistence.model_journal import ModelJournal
+
+            self.models = create_orchestrator(journal=ModelJournal(self.sessions))
+        return self.models
 
     async def execute_python(
         self,
@@ -82,8 +93,19 @@ class Worker:
 
         return await PythonExecutor(self.sandbox).execute(task, limits)
 
-    async def agent_unavailable(self, job: Job) -> JobOutcome:
-        raise ServiceError(503, "AGENT_NOT_CONFIGURED", "Agent chưa được triển khai; hãy hoàn thiện SYS-06 đến SYS-08.")
+    # Hàm run_agent thực hiện việc chạy tác vụ agent, nếu agent chưa được khởi tạo thì sẽ tạo mới
+    # và sau đó gọi phương thức run của agent để thực hiện tác vụ.
+    async def run_agent(self, job: Job) -> JobOutcome:
+        from ai_service.agent.runner import AgentRunner
+
+        if self.agent is None:
+            try:
+                models = self.get_models()
+            except ValueError:
+                raise ServiceError(503, "MODEL_NOT_CONFIGURED", "Cần cấu hình API key và model chính/dự phòng trong AI worker.") from None
+            executor = PythonExecutor(self.sandbox) if self.sandbox is not None else None
+            self.agent = AgentRunner(self.settings, self.sessions, self.storage, models, executor, self.owner)
+        return await self.agent.run(job)
 
     # Hàm import_csv thực hiện việc nhập dữ liệu từ tệp CSV vào hệ thống
     async def import_csv(self, job: Job) -> JobOutcome:
@@ -189,10 +211,17 @@ class Worker:
             error = {"code": "JOB_FAILED", "message": "Không thể hoàn tất tác vụ.", "retryable": False}
 
         try:
-            return await self.queue.finish(
+            finished = await self.queue.finish(
                 self.owner, job, outcome, error,
                 publish=self.ingestion.publish if job.kind == "ingestion" else None,
             )
+            if finished and job.kind == "agent" and self.agent is not None:
+                try:
+                    await self.agent.summarize(job)
+                except Exception as failure:
+                    # Lỗi tóm tắt giữ nguyên lịch sử và không đổi trạng thái run đã kết thúc
+                    logging.getLogger(__name__).warning("Memory update failed: %s", type(failure).__name__)
+            return finished
         finally:
             self.cleanup_attempt(job.run_id)
 

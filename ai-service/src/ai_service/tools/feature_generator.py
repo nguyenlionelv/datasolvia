@@ -1,4 +1,7 @@
-"""FeatureGenerator (engineer_features): Tạo hoặc biến đổi đặc trưng
+from ai_service.tools.base_tool import BaseTool
 
-TODO(SYS-06): chưa triển khai.
-"""
+
+class FeatureGenerator(BaseTool):
+    name = "engineer_features"
+    description = "Tạo đặc trưng theo một operation, giữ target/ID và tái sử dụng transformer."
+    required_capabilities = frozenset({"transform_data"})

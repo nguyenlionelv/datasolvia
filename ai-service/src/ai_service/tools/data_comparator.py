@@ -1,4 +1,7 @@
-"""DataComparator (compare_versions): So sánh hai phiên bản
+from ai_service.tools.base_tool import BaseTool
 
-TODO(SYS-06): chưa triển khai.
-"""
+
+class DataComparator(BaseTool):
+    name = "compare_versions"
+    description = "So sánh hai snapshot cùng dataset, gồm thay đổi và thông tin mất đi."
+    required_capabilities = frozenset({"read_data"})

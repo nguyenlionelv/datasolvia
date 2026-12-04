@@ -110,3 +110,74 @@ class WorkerLeaseRecord(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     owner: Mapped[str]
     expires_at: Mapped[float]
+
+
+
+class ToolResourceRecord(Base):
+    __tablename__ = "tool_resources"
+
+    id: Mapped[str] = mapped_column(primary_key=True)
+    dataset_id: Mapped[str] = mapped_column(ForeignKey("datasets.id"))
+    run_id: Mapped[str] = mapped_column(ForeignKey("runs.id"))
+    version_ref: Mapped[str]
+    kind: Mapped[str]
+    storage_key: Mapped[str]
+    sha256: Mapped[str]
+    details: Mapped[dict] = mapped_column(JSON)
+
+# 1 run có thể gọi nhiều tool
+# -> một lần gọi được nhận diện bằng cặp (run_id, operation_id)
+class ToolOperationRecord(Base):
+    __tablename__ = "tool_operations"
+
+    run_id: Mapped[str] = mapped_column(ForeignKey("runs.id"), primary_key=True)
+    operation_id: Mapped[str] = mapped_column(primary_key=True)
+    request_hash: Mapped[str]
+    status: Mapped[str] = mapped_column(default="pending")
+    result: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+
+
+# lưu lại nhật ký gọi model LLM
+class ModelAttemptRecord(Base):
+    __tablename__ = "model_attempts"
+
+    id: Mapped[str] = mapped_column(primary_key=True)
+    run_id: Mapped[str] = mapped_column(ForeignKey("runs.id"))
+    invocation_id: Mapped[str]
+    request_id: Mapped[str]
+    prompt_version: Mapped[str]
+    attempt_number: Mapped[int]
+    provider: Mapped[str]
+    model: Mapped[str]
+    status: Mapped[str]
+    duration_ms: Mapped[float]
+    input_tokens: Mapped[int | None]
+    output_tokens: Mapped[int | None]
+    total_tokens: Mapped[int | None]
+    error_code: Mapped[str | None]
+
+# lưu lại các lượt hỏi đáp trong một phiên làm việc, phục vụ cho việc tóm tắt bộ nhớ
+class ConversationTurnRecord(Base):
+    __tablename__ = "conversation_turns"
+
+    run_id: Mapped[str] = mapped_column(ForeignKey("runs.id"), primary_key=True)
+    dataset_id: Mapped[str] = mapped_column(ForeignKey("datasets.id"), index=True)
+    session_id: Mapped[str] = mapped_column(ForeignKey("sessions.id"))
+    version_id: Mapped[str] = mapped_column(ForeignKey("versions.id"))
+    sequence: Mapped[int]
+    question: Mapped[str]
+    answer: Mapped[str]
+    status: Mapped[str]
+
+# lưu tóm tắt cuộc hội thoại
+# khi lịch sử dài thì sẽ tóm tắt lại để cung cấp ngữ cảnh cho các lượt hỏi đáp tiếp theo 
+# tránh vượt quá giới hạn token của model
+class MemorySummaryRecord(Base):
+    __tablename__ = "memory_summaries"
+
+    dataset_id: Mapped[str] = mapped_column(ForeignKey("datasets.id"), primary_key=True)
+    entries: Mapped[list] = mapped_column(JSON, default=list)
+    sources: Mapped[list] = mapped_column(JSON, default=list)
+    last_summarized_seq: Mapped[int] = mapped_column(default=0)
+    revision: Mapped[int] = mapped_column(default=0)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)

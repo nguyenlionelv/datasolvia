@@ -1,4 +1,7 @@
-"""DataExporter (export_results): Đóng gói dữ liệu/kết quả đã được kiểm tra
+from ai_service.tools.base_tool import BaseTool
 
-TODO(SYS-06): chưa triển khai.
-"""
+
+class DataExporter(BaseTool):
+    name = "export_results"
+    description = "Xuất dữ liệu và các kết quả đã kiểm tra; không fit hoặc biến đổi dữ liệu."
+    required_capabilities = frozenset({"create_artifact"})

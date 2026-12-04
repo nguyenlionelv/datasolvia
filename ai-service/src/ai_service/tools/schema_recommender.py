@@ -1,4 +1,7 @@
-"""SchemaRecommender (recommend_schema): Gợi ý dtype, không tự đổi dữ liệu
+from ai_service.tools.base_tool import BaseTool
 
-TODO(SYS-06): chưa triển khai.
-"""
+
+class SchemaRecommender(BaseTool):
+    name = "recommend_schema"
+    description = "Đề xuất kiểu dữ liệu có căn cứ; không áp dụng chuyển kiểu."
+    required_capabilities = frozenset({"read_data"})

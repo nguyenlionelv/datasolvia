@@ -8,7 +8,7 @@ import keyword
 import re
 from typing import Annotated, Generic, Literal, Self, TypeVar
 
-from pydantic import Field, RootModel, StrictStr, model_validator
+from pydantic import Field, RootModel, StrictBool, StrictStr, model_validator
 
 from ai_service.schemas import tool_parameters as parameters
 from ai_service.schemas.artifacts import Artifact
@@ -31,7 +31,11 @@ DataT = TypeVar("DataT", bound=WireModel)
 
 
 class ToolInput(WireModel):
-    pass
+    title: Annotated[NonBlankText, Field(max_length=120)] | None = Field(
+        default=None,
+        description="Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; "
+                    "nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính",
+    )
 
 
 class DataSelection(ToolInput):
@@ -48,6 +52,12 @@ class DataSelection(ToolInput):
 # Tool Profile
 class ProfileDataInput(DataSelection):
     target: NonBlankText | None = None
+    columns: parameters.Columns | None = Field(
+        default=None, description="Các cột cần profiling; null để lấy toàn bộ cột",
+    )
+    include_distributions: StrictBool = Field(
+        default=False, description="Chỉ tạo bảng phân phối khi người dùng yêu cầu",
+    )
 
 # Tool Recommend Schema
 class RecommendSchemaInput(DataSelection):
@@ -403,6 +413,18 @@ class ToolSuccess(ToolResultBase, Generic[DataT]):
     warnings: list[DSWarning]
     artifact_refs: list[ResourceId]
     candidate_version_ref: ResourceId | None
+
+    @model_validator(mode="after")
+    def validate_candidate(self) -> Self:
+        output = self.data
+        while isinstance(output, RootModel):
+            output = output.root
+        transforms = self.tool_name in {"clean_data", "engineer_features"} or (
+            self.tool_name == "execute_python" and getattr(output, "kind", None) == "transformation"
+        )
+        if transforms != (self.candidate_version_ref is not None):
+            raise ValueError("Tool biến đổi cần candidate; tool chỉ đọc, split và export không tạo candidate")
+        return self
 
 
 class ToolFailure(ToolResultBase):

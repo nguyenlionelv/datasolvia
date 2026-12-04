@@ -49,7 +49,38 @@ Cần Node.js >=22.12, pnpm, Python 3.12 và uv. Chưa cài dependencies trong l
 4. Mở http://127.0.0.1:5173, bấm Kiểm tra kết nối. Chỉ health check hoạt động. Chưa có upload/chat/agent.
 5. Kiểm tra khung: python scripts/check_structure.py.
 
-Có thể dùng docker compose up --build sau khi Docker sẵn sàng. Compose hiện chỉ chạy giao diện và health API. Profile worker chưa dùng được. Dockerfiles là bản phát triển, cần chốt lockfiles/build tái lập trước khi triển khai.
+## Build và chạy bằng Docker
+
+Mở Docker Desktop và chạy các lệnh tại thư mục gốc dự án. Chuẩn bị `.env` từ `.env.example` nếu chưa có, rồi điền API key cho model đã chọn.
+
+Build lại và khởi động toàn bộ ứng dụng, gồm frontend, backend, AI Service, worker và image sandbox:
+
+```powershell
+docker compose --profile dev --profile worker up -d --build
+```
+
+Mở http://127.0.0.1:5173 để sử dụng giao diện. Cần cả hai profile `dev` và `worker` để chạy luồng agent trên giao diện.
+
+Sau khi chỉ sửa code Python trong AI Service hoặc agent, build và chạy lại hai service dùng code đó:
+
+```powershell
+docker compose --profile dev --profile worker up -d --build ai-service ai-worker
+```
+
+Nếu sửa frontend, build và chạy lại frontend:
+
+```powershell
+docker compose --profile dev --profile worker up -d --build frontend
+```
+
+Kiểm tra trạng thái và xem log:
+
+```powershell
+docker compose --profile dev --profile worker ps -a
+docker compose --profile dev --profile worker logs -f ai-service ai-worker
+```
+
+Service `sandbox` chạy một lần để chuẩn bị image rồi thoát với mã 0; worker tạo container sandbox riêng cho từng tác vụ.
 
 ## Các file và thư mục ở root
 

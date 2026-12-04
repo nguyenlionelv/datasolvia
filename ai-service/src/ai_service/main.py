@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import OperationalError
 from starlette.exceptions import HTTPException
 
-from ai_service.api import datasets, health, messages, runs, sessions
+from ai_service.api import artifacts, datasets, health, messages, runs, sessions
 from ai_service.config import Settings, load_settings
 from ai_service.persistence.database import create_database_engine, create_session_factory, initialize_database
 from ai_service.persistence.storage import Storage
@@ -35,10 +35,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         configured = settings or load_settings()
         engine = create_database_engine(configured)
         try:
-            await initialize_database(engine)
-            app.state.sessions = create_session_factory(engine)
-            app.state.runs = RunService(app.state.sessions)
-            app.state.storage = Storage(configured)
+            await initialize_database(engine) # db
+            app.state.sessions = create_session_factory(engine) # session factory
+            app.state.runs = RunService(app.state.sessions) # run service
+            app.state.storage = Storage(configured) # storage service
             app.state.ingestion = IngestionService(app.state.sessions, app.state.storage)
             yield
         finally:
@@ -77,7 +77,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def database_error(request: Request, error: OperationalError):
         return error_response(request, ServiceError(503, "DATABASE_UNAVAILABLE", "Database tạm thời không sẵn sàng.", True))
 
-    for router in (health.router, sessions.router, datasets.router, runs.router, messages.router):
+    # đăng ký router cho các endpoint
+    for router in (health.router, sessions.router, datasets.router, runs.router, messages.router, artifacts.router):
         app.include_router(router, prefix="/internal/v1")
     include_contract_schemas(app)
     return app

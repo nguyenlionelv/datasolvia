@@ -193,7 +193,7 @@ def test_worker_claims_are_serial_and_interrupted_job_is_not_replayed(client):
     client.portal.call(scenario)
 
 
-def test_input_checks_revision_and_agent_unavailable_is_explicit(client, tmp_path):
+def test_input_checks_revision_and_missing_model_configuration_is_explicit(client, tmp_path):
     ids, dataset = ready_dataset(client, tmp_path)
     assert message(client, ids, {**dataset, "revision": 999}).status_code == 409
     accepted = message(client, ids, dataset).json()
@@ -201,4 +201,4 @@ def test_input_checks_revision_and_agent_unavailable_is_explicit(client, tmp_pat
     runner = worker(client, tmp_path)
     assert client.portal.call(runner.run_once)
     state = run(client, accepted)
-    assert state["status"] == "failed" and state["error"]["code"] == "AGENT_NOT_CONFIGURED"
+    assert state["status"] == "failed" and state["error"]["code"] == "MODEL_NOT_CONFIGURED"

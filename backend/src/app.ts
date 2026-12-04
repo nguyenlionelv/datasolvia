@@ -12,6 +12,7 @@ import { sessionRoutes } from "./routes/sessions.routes.js";
 import { datasetRoutes } from "./routes/datasets.routes.js";
 import { runRoutes } from "./routes/runs.routes.js";
 import { messageRoutes } from "./routes/messages.routes.js";
+import { artifactRoutes } from "./routes/artifacts.routes.js";
 import { registerErrors } from "./plugins/errors.js";
 import { multipartLimits } from "./plugins/upload.js";
 
@@ -46,6 +47,7 @@ export function buildApp(options: BuildAppOptions = {}) {
   app.register(datasetRoutes, routeOptions);
   app.register(runRoutes, routeOptions);
   app.register(messageRoutes, routeOptions);
+  app.register(artifactRoutes, routeOptions);
 
   app.register(healthRoutes, {
     prefix: "/api/v1",

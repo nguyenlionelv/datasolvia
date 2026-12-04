@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from ai_service.persistence.models import (
     DatasetRecord, JobRecord, RunEventRecord, RunRecord, WorkerLeaseRecord,
 )
+from ai_service.persistence.memory import record_turn
 from ai_service.persistence.repositories import Repository
 from ai_service.schemas.events import SSEEvent
 from ai_service.schemas.runs import PendingInput, RunResult
@@ -43,11 +44,16 @@ class JobOutcome:
 async def append_event(session: AsyncSession, run_id: str, event_type: str, payload) -> None:
     # Hàm này có cơ chế đảm bảo rằng các sự kiện được lưu theo thứ tự và không bị tranh chấp
     # Bên gọi phải giữ transaction ghi để việc cấp số thứ tự event không bị tranh chấp
+    
+    # đẩy thay đổi đang chờ xuống db
     await session.flush()
+    # tìm số thứ tự lớn nhất của run_id, cộng thêm 1 để tạo event mới
     last = await session.scalar(
         select(func.max(RunEventRecord.sequence)).where(RunEventRecord.run_id == run_id)
     )
     sequence = (last or 0) + 1
+
+    # tạo và kiểm tra event bằng hàm từ schemas.events
     event = SSEEvent[ToolOutput].model_validate({
         "event_id": f"{run_id}:{sequence}",
         "run_id": run_id,
@@ -77,6 +83,7 @@ async def finish_run(session: AsyncSession, run: RunRecord, status: str, error: 
                 "code": "IMPORT_CANCELLED", "message": "Đã hủy nhập CSV.", "retryable": False,
             }
 
+    await record_turn(session, run, job)
     await append_event(session, run.id, "status", status)
     if error is not None:
         await append_event(session, run.id, "error", error)
@@ -90,6 +97,7 @@ class JobQueue:
         self.sessions = sessions
         self.lease_seconds = lease_seconds
 
+    # hàm claim này để worker nhận job mới, nếu worker khác còn quyền hợp lệ thì không nhận
     async def claim(self, owner: str) -> Job | None:
         async with self.sessions() as session:
             await Repository(session).begin_write()
@@ -155,6 +163,7 @@ class JobQueue:
             await session.commit()
             return not cancel
 
+    # 
     async def finish(self, owner: str, job: Job, outcome: JobOutcome | None, error=None, publish=None):
         async with self.sessions() as session:
             repository = Repository(session)
@@ -172,7 +181,7 @@ class JobQueue:
             elif error is not None:
                 await finish_run(session, run, "failed", error)
             elif outcome.pending_input is not None:
-                # Lưu điểm tiếp tục và nhả job cho worker khác, câu trả lời sẽ đưa chính run này về queued.
+                # lưu điểm tiếp tục và nhả job cho worker khác, câu trả lời sẽ đưa chính run này về queued.
                 record.checkpoint = outcome.checkpoint
                 record.pending_input = outcome.pending_input.model_dump(mode="json")
                 record.claimed_by = None
@@ -180,7 +189,7 @@ class JobQueue:
                 await append_event(session, run.id, "status", "waiting_input")
                 await append_event(session, run.id, "input_required", record.pending_input)
             else:
-                # Metadata dataset/version và kết quả run phải được commit cùng nhau
+                # metadata dataset/version và kết quả run phải được commit cùng nhau
                 if publish is not None:
                     await publish(session, job, outcome)
                 run.result = outcome.result.model_dump(mode="json")

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import { Icon, type IconName } from "./Icon";
+import { ChatPanel } from "../features/chat/ChatPanel";
+import type { AnalysisController } from "../features/chat/useAnalysis";
 
 export type WorkspacePage = "dataset" | "analysis" | "preparation" | "version";
 
@@ -11,10 +13,11 @@ const pages: { id: WorkspacePage; label: string; icon: IconName }[] = [
 ];
 
 export function Workspace({ children, page, onPageChange, projectName, filename,
-  sessionId, onNewProject, busy, connectionControl, importMessage }: {
+  sessionId, onNewProject, busy, connectionControl, importMessage, analysis, onOpenResult }: {
   children: ReactNode;
   page: WorkspacePage;
   onPageChange: (page: WorkspacePage) => void;
+  onOpenResult: (turnId: string) => void;
   projectName: string;
   filename?: string;
   sessionId?: string;
@@ -22,6 +25,7 @@ export function Workspace({ children, page, onPageChange, projectName, filename,
   busy: boolean;
   connectionControl: ReactNode;
   importMessage: string;
+  analysis: AnalysisController;
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(() => window.innerWidth > 760);
   const [chatOpen, setChatOpen] = useState(() => window.innerWidth > 1100);
@@ -99,6 +103,14 @@ export function Workspace({ children, page, onPageChange, projectName, filename,
     }
   }
 
+  function openResult(turnId: string) {
+    if (chatOverlay) {
+      setChatOpen(false);
+    }
+
+    onOpenResult(turnId);
+  }
+
   return (
     <div ref={shellRef} className={`app-shell ${sidebarOpen ? "" : "sidebar-closed"} ${chatOpen ? "" : "chat-closed"}`}
       style={{ "--chat-width": `${chatWidth}px` } as CSSProperties}
@@ -129,25 +141,37 @@ export function Workspace({ children, page, onPageChange, projectName, filename,
       <aside ref={sidebarPanel} className="project-sidebar" aria-label="Điều hướng Project" inert={!sidebarOpen}
         role={narrow && sidebarOpen ? "dialog" : undefined} aria-modal={narrow && sidebarOpen ? true : undefined}>
         <button className="icon-button sidebar-close" aria-label="Đóng sidebar" onClick={closeSidebar}><Icon name="close" size={18} /></button>
-        <a href="#dataset" className="brand" onClick={() => navigate("dataset")}>
+        <a href="#dataset" className="brand" onClick={(event) => {
+          if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+            return;
+          }
+          event.preventDefault();
+          navigate("dataset");
+        }}>
           <span className="brand-symbol"><Icon name="analysis" size={23} /></span>
-          <span>Data Agent<span className="brand-caption">DATA ANALYSIS WORKSPACE</span></span>
+          <span>DataSolvia<span className="brand-caption">Explore your data.</span></span>
         </a>
-        <div className="sidebar-section-label">PROJECT ĐANG LÀM VIỆC</div>
+        <div className="sidebar-section-label">Project đang làm việc</div>
         <div className="project-switcher"><span className="project-initial">{projectName.slice(0, 1).toUpperCase() || "P"}</span>
-          <div><strong>{projectName || "Project mới"}</strong><span>1 dataset mỗi Project</span></div>
+          <div><strong>{projectName || "Project mới"}</strong></div>
         </div>
         <button className="button button-subtle new-project" onClick={onNewProject} disabled={busy}>
-          <Icon name="plus" size={17} /> Tạo Project mới
+          <Icon name="plus" size={17} /> Tạo project mới
         </button>
         <nav className="page-navigation" aria-label="Các trang trong Project">
           {pages.map((item) => <a key={item.id} href={`#${item.id}`} className={`nav-item ${page === item.id ? "active" : ""}`}
-            aria-current={page === item.id ? "page" : undefined} onClick={() => navigate(item.id)}>
+            aria-current={page === item.id ? "page" : undefined} onClick={(event) => {
+              if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+                return;
+              }
+              event.preventDefault();
+              navigate(item.id);
+            }}>
             <Icon name={item.icon} size={19} /><span>{item.label}</span>
             {item.id === "dataset" && filename && <span className="nav-count">1</span>}
           </a>)}
         </nav>
-        <div className="sidebar-dataset"><span className="sidebar-section-label">DATASET</span>
+        <div className="sidebar-dataset"><span className="sidebar-section-label">Dataset</span>
           <div className="sidebar-file"><Icon name="file" size={18} /><span>{filename || "Chưa có dataset"}</span></div>
           <p>File gốc và thông tin dataset.</p>
         </div>
@@ -178,22 +202,12 @@ export function Workspace({ children, page, onPageChange, projectName, filename,
           }}><span /></div>
         <aside ref={chatPanel} className="agent-panel" id="agent-panel" aria-label="Chat với Agent"
           role={chatOverlay ? "dialog" : undefined} aria-modal={chatOverlay ? true : undefined}>
-          <header className="agent-header"><div><span className="agent-title"><Icon name="spark" size={18} /> Trợ lý dữ liệu</span><span className="muted small">Chat Agent · Chưa triển khai</span></div>
+          <header className="agent-header"><div><span className="agent-title"><Icon name="spark" size={18} /> Trợ lý dữ liệu</span><span className="muted small">Phân tích và trực quan hóa</span></div>
             <button className="icon-button" aria-label="Đóng chat" onClick={closeChat}><Icon name="close" size={18} /></button>
           </header>
           <div className="chat-session"><span className="session-label">SESSION</span><span title={sessionId}>{sessionId ? `${sessionId.slice(0, 18)}${sessionId.length > 18 ? "…" : ""}` : "Chưa tạo session"}</span>
             <button className="icon-button" disabled aria-label="Chọn session (chưa triển khai)"><Icon name="down" size={16} /></button></div>
-          <div className="chat-conversation">
-            <span className="assistant-avatar"><Icon name="spark" size={20} /></span>
-            <div className="assistant-message"><strong>Bắt đầu từ dữ liệu của bạn</strong><p>Chọn một file CSV để xem cấu trúc và những dòng dữ liệu đầu tiên.</p>
-              <p className="muted">Khi tính năng chat sẵn sàng, bạn có thể đặt câu hỏi tại đây. Bảng và biểu đồ sẽ xuất hiện trong vùng làm việc.</p>
-            </div>
-            {importMessage && <div className="chat-context-note"><span className="status-dot" /><p>{importMessage}</p></div>}
-          </div>
-          <div className="chat-composer-area"><div className="composer-context"><Icon name="file" size={14} /><span>{filename || "Chưa có dữ liệu"}</span></div>
-            <div className="chat-composer"><label className="sr-only" htmlFor="chat-message">Tin nhắn cho Agent</label><textarea id="chat-message" disabled placeholder="Chat phân tích sẽ có ở bước tiếp theo…" rows={3} />
-              <div className="composer-toolbar"><span>Chưa triển khai</span><button className="send-button" disabled aria-label="Gửi tin nhắn (chưa triển khai)"><Icon name="send" size={17} /></button></div></div>
-          </div>
+          <ChatPanel analysis={analysis} importMessage={importMessage} onOpenResult={openResult} />
         </aside>
       </>}
     </div>
@@ -207,6 +221,6 @@ export function FuturePage({ page }: { page: Exclude<WorkspacePage, "dataset"> }
     version: { title: "Version", subtitle: "Xem CSV gốc và các phiên bản của dataset.", icon: "version" as const, detail: "Lịch sử, xem lại, khôi phục phiên bản và download sẽ được bổ sung trong giai đoạn tiếp theo." },
   }[page];
 
-  return <div className="page-content"><div className="page-heading"><div><span className="eyebrow">WORKSPACE</span><h1>{content.title}</h1><p>{content.subtitle}</p></div><span className="badge badge-neutral">Chưa triển khai</span></div>
+  return <div className="page-content"><div className="page-heading"><div><h1>{content.title}</h1><p>{content.subtitle}</p></div><span className="badge badge-neutral">Chưa triển khai</span></div>
     <section className="empty-card future-empty"><div className="empty-icon"><Icon name={content.icon} size={28} /></div><h2>Không gian cho bước tiếp theo</h2><p>{content.detail}</p><a className="button button-secondary" href="#dataset"><Icon name="dataset" size={17} /> Về Dataset</a></section></div>;
 }

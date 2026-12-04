@@ -551,6 +551,44 @@
           }
         }
       }
+    },
+    "/internal/v1/artifacts/{artifact_id}": {
+      "get": {
+        "tags": [
+          "artifacts"
+        ],
+        "summary": "Get Artifact",
+        "operationId": "get_artifact_internal_v1_artifacts__artifact_id__get",
+        "parameters": [
+          {
+            "name": "artifact_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "\\S",
+              "title": "Artifact Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1650,6 +1688,22 @@
       "BarInput": {
         "additionalProperties": false,
         "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính",
+            "title": "Title"
+          },
           "version_ref": {
             "maxLength": 128,
             "minLength": 1,
@@ -1752,6 +1806,22 @@
       "BinningInput": {
         "additionalProperties": false,
         "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính",
+            "title": "Title"
+          },
           "version_ref": {
             "maxLength": 128,
             "minLength": 1,
@@ -1845,6 +1915,22 @@
       "BoxInput": {
         "additionalProperties": false,
         "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính",
+            "title": "Title"
+          },
           "version_ref": {
             "maxLength": 128,
             "minLength": 1,
@@ -1973,6 +2059,22 @@
       "ChiSquareInput": {
         "additionalProperties": false,
         "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính",
+            "title": "Title"
+          },
           "version_ref": {
             "maxLength": 128,
             "minLength": 1,
@@ -2151,6 +2253,22 @@
       "CompareVersionsInput": {
         "additionalProperties": false,
         "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính",
+            "title": "Title"
+          },
           "before_ref": {
             "maxLength": 128,
             "minLength": 1,
@@ -2229,6 +2347,22 @@
       "ConvertDtypeInput": {
         "additionalProperties": false,
         "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính",
+            "title": "Title"
+          },
           "version_ref": {
             "maxLength": 128,
             "minLength": 1,
@@ -2356,6 +2490,22 @@
       "CorrelationInput": {
         "additionalProperties": false,
         "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính",
+            "title": "Title"
+          },
           "version_ref": {
             "maxLength": 128,
             "minLength": 1,
@@ -2456,6 +2606,22 @@
       "DatasetBinding": {
         "additionalProperties": false,
         "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính",
+            "title": "Title"
+          },
           "version_ref": {
             "maxLength": 128,
             "minLength": 1,
@@ -2534,6 +2700,22 @@
       "DatetimeFeaturesInput": {
         "additionalProperties": false,
         "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính",
+            "title": "Title"
+          },
           "version_ref": {
             "maxLength": 128,
             "minLength": 1,
@@ -2602,6 +2784,22 @@
       "DescribeInput": {
         "additionalProperties": false,
         "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính",
+            "title": "Title"
+          },
           "version_ref": {
             "maxLength": 128,
             "minLength": 1,
@@ -2716,6 +2914,22 @@
       "DropDuplicatesInput": {
         "additionalProperties": false,
         "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính",
+            "title": "Title"
+          },
           "version_ref": {
             "maxLength": 128,
             "minLength": 1,
@@ -2835,6 +3049,22 @@
       "ExecutePythonInput": {
         "additionalProperties": false,
         "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính",
+            "title": "Title"
+          },
           "code": {
             "minLength": 1,
             "pattern": "\\S",
@@ -2904,6 +3134,22 @@
       "ExportResultsInput": {
         "additionalProperties": false,
         "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính",
+            "title": "Title"
+          },
           "version_ref": {
             "maxLength": 128,
             "minLength": 1,
@@ -2998,6 +3244,22 @@
       "FillMissingInput": {
         "additionalProperties": false,
         "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính",
+            "title": "Title"
+          },
           "version_ref": {
             "maxLength": 128,
             "minLength": 1,
@@ -3083,6 +3345,22 @@
       "HandleOutliersInput": {
         "additionalProperties": false,
         "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính",
+            "title": "Title"
+          },
           "version_ref": {
             "maxLength": 128,
             "minLength": 1,
@@ -3166,6 +3444,22 @@
       "HeatmapInput": {
         "additionalProperties": false,
         "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính",
+            "title": "Title"
+          },
           "version_ref": {
             "maxLength": 128,
             "minLength": 1,
@@ -3255,6 +3549,22 @@
       "HistogramInput": {
         "additionalProperties": false,
         "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính",
+            "title": "Title"
+          },
           "version_ref": {
             "maxLength": 128,
             "minLength": 1,
@@ -3352,6 +3662,22 @@
       "IQRInput": {
         "additionalProperties": false,
         "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính",
+            "title": "Title"
+          },
           "version_ref": {
             "maxLength": 128,
             "minLength": 1,
@@ -3463,6 +3789,22 @@
       "IsolationForestInput": {
         "additionalProperties": false,
         "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính",
+            "title": "Title"
+          },
           "version_ref": {
             "maxLength": 128,
             "minLength": 1,
@@ -3580,6 +3922,22 @@
       "LineInput": {
         "additionalProperties": false,
         "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính",
+            "title": "Title"
+          },
           "version_ref": {
             "maxLength": 128,
             "minLength": 1,
@@ -3688,6 +4046,22 @@
       "LogTransformInput": {
         "additionalProperties": false,
         "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính",
+            "title": "Title"
+          },
           "version_ref": {
             "maxLength": 128,
             "minLength": 1,
@@ -3837,6 +4211,22 @@
       "NumericFeatureInput": {
         "additionalProperties": false,
         "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính",
+            "title": "Title"
+          },
           "version_ref": {
             "maxLength": 128,
             "minLength": 1,
@@ -3923,6 +4313,22 @@
       "OneHotInput": {
         "additionalProperties": false,
         "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính",
+            "title": "Title"
+          },
           "version_ref": {
             "maxLength": 128,
             "minLength": 1,
@@ -4064,6 +4470,22 @@
       "OrdinalInput": {
         "additionalProperties": false,
         "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính",
+            "title": "Title"
+          },
           "version_ref": {
             "maxLength": 128,
             "minLength": 1,
@@ -4238,6 +4660,22 @@
       "ProfileDataInput": {
         "additionalProperties": false,
         "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính",
+            "title": "Title"
+          },
           "version_ref": {
             "maxLength": 128,
             "minLength": 1,
@@ -4283,6 +4721,31 @@
             ],
             "default": null,
             "title": "Target"
+          },
+          "columns": {
+            "anyOf": [
+              {
+                "items": {
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Các cột cần profiling; null để lấy toàn bộ cột",
+            "title": "Columns"
+          },
+          "include_distributions": {
+            "default": false,
+            "description": "Chỉ tạo bảng phân phối khi người dùng yêu cầu",
+            "title": "Include Distributions",
+            "type": "boolean"
           }
         },
         "required": [
@@ -4476,6 +4939,22 @@
       "RecommendSchemaInput": {
         "additionalProperties": false,
         "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính",
+            "title": "Title"
+          },
           "version_ref": {
             "maxLength": 128,
             "minLength": 1,
@@ -4657,6 +5136,22 @@
       "ScaleInput": {
         "additionalProperties": false,
         "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính",
+            "title": "Title"
+          },
           "version_ref": {
             "maxLength": 128,
             "minLength": 1,
@@ -4744,6 +5239,22 @@
       "ScatterInput": {
         "additionalProperties": false,
         "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính",
+            "title": "Title"
+          },
           "version_ref": {
             "maxLength": 128,
             "minLength": 1,
@@ -4818,6 +5329,22 @@
       "ScatterMatrixInput": {
         "additionalProperties": false,
         "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính",
+            "title": "Title"
+          },
           "version_ref": {
             "maxLength": 128,
             "minLength": 1,
@@ -4949,6 +5476,22 @@
       "SplitDataInput": {
         "additionalProperties": false,
         "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính",
+            "title": "Title"
+          },
           "version_ref": {
             "maxLength": 128,
             "minLength": 1,
@@ -5720,6 +6263,22 @@
       "WelchInput": {
         "additionalProperties": false,
         "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính",
+            "title": "Title"
+          },
           "version_ref": {
             "maxLength": 128,
             "minLength": 1,
@@ -5845,6 +6404,22 @@
       "ZScoreInput": {
         "additionalProperties": false,
         "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính",
+            "title": "Title"
+          },
           "version_ref": {
             "maxLength": 128,
             "minLength": 1,

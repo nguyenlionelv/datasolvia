@@ -1,4 +1,7 @@
-"""Visualization (visualize_data): Vẽ biểu đồ Plotly và xuất ảnh
+from ai_service.tools.base_tool import BaseTool
 
-TODO(SYS-06): chưa triển khai.
-"""
+
+class Visualization(BaseTool):
+    name = "visualize_data"
+    description = "Tạo biểu đồ Plotly JSON và ảnh, ghi rõ lấy mẫu và tổng hợp."
+    required_capabilities = frozenset({"create_artifact"})

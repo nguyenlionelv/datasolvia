@@ -110,3 +110,28 @@ class WorkerLeaseRecord(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     owner: Mapped[str]
     expires_at: Mapped[float]
+
+
+
+class ToolResourceRecord(Base):
+    __tablename__ = "tool_resources"
+
+    id: Mapped[str] = mapped_column(primary_key=True)
+    dataset_id: Mapped[str] = mapped_column(ForeignKey("datasets.id"))
+    run_id: Mapped[str] = mapped_column(ForeignKey("runs.id"))
+    version_ref: Mapped[str]
+    kind: Mapped[str]
+    storage_key: Mapped[str]
+    sha256: Mapped[str]
+    details: Mapped[dict] = mapped_column(JSON)
+
+# 1 run có thể gọi nhiều tool
+# -> một lần gọi được nhận diện bằng cặp (run_id, operation_id)
+class ToolOperationRecord(Base):
+    __tablename__ = "tool_operations"
+
+    run_id: Mapped[str] = mapped_column(ForeignKey("runs.id"), primary_key=True)
+    operation_id: Mapped[str] = mapped_column(primary_key=True)
+    request_hash: Mapped[str]
+    status: Mapped[str] = mapped_column(default="pending")
+    result: Mapped[dict | None] = mapped_column(JSON, nullable=True)

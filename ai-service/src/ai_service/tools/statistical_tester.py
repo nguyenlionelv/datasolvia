@@ -1,4 +1,7 @@
-"""StatisticalTester (test_statistics): Kiểm định và tương quan
+from ai_service.tools.base_tool import BaseTool
 
-TODO(SYS-06): chưa triển khai.
-"""
+
+class StatisticalTester(BaseTool):
+    name = "test_statistics"
+    description = "Tính thống kê hoặc kiểm định theo method và điều kiện áp dụng."
+    required_capabilities = frozenset({"read_data"})

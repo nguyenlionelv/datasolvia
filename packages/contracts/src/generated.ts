@@ -174,6 +174,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/internal/v1/artifacts/{artifact_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Artifact */
+        get: operations["get_artifact_internal_v1_artifacts__artifact_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -483,6 +500,12 @@ export interface components {
         };
         /** BarInput */
         BarInput: {
+            /**
+             * Title
+             * @description Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính
+             * @default null
+             */
+            title: string | null;
             /** Version Ref */
             version_ref: string;
             /**
@@ -528,6 +551,12 @@ export interface components {
         };
         /** BinningInput */
         BinningInput: {
+            /**
+             * Title
+             * @description Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính
+             * @default null
+             */
+            title: string | null;
             /** Version Ref */
             version_ref: string;
             /**
@@ -564,6 +593,12 @@ export interface components {
         };
         /** BoxInput */
         BoxInput: {
+            /**
+             * Title
+             * @description Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính
+             * @default null
+             */
+            title: string | null;
             /** Version Ref */
             version_ref: string;
             /**
@@ -612,6 +647,12 @@ export interface components {
         };
         /** ChiSquareInput */
         ChiSquareInput: {
+            /**
+             * Title
+             * @description Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính
+             * @default null
+             */
+            title: string | null;
             /** Version Ref */
             version_ref: string;
             /**
@@ -693,6 +734,12 @@ export interface components {
         };
         /** CompareVersionsInput */
         CompareVersionsInput: {
+            /**
+             * Title
+             * @description Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính
+             * @default null
+             */
+            title: string | null;
             /** Before Ref */
             before_ref: string;
             /** After Ref */
@@ -715,6 +762,12 @@ export interface components {
         };
         /** ConvertDtypeInput */
         ConvertDtypeInput: {
+            /**
+             * Title
+             * @description Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính
+             * @default null
+             */
+            title: string | null;
             /** Version Ref */
             version_ref: string;
             /**
@@ -765,6 +818,12 @@ export interface components {
         };
         /** CorrelationInput */
         CorrelationInput: {
+            /**
+             * Title
+             * @description Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính
+             * @default null
+             */
+            title: string | null;
             /** Version Ref */
             version_ref: string;
             /**
@@ -809,6 +868,12 @@ export interface components {
         };
         /** DatasetBinding */
         DatasetBinding: {
+            /**
+             * Title
+             * @description Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính
+             * @default null
+             */
+            title: string | null;
             /** Version Ref */
             version_ref: string;
             /**
@@ -840,6 +905,12 @@ export interface components {
         };
         /** DatetimeFeaturesInput */
         DatetimeFeaturesInput: {
+            /**
+             * Title
+             * @description Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính
+             * @default null
+             */
+            title: string | null;
             /** Version Ref */
             version_ref: string;
             /**
@@ -863,6 +934,12 @@ export interface components {
         };
         /** DescribeInput */
         DescribeInput: {
+            /**
+             * Title
+             * @description Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính
+             * @default null
+             */
+            title: string | null;
             /** Version Ref */
             version_ref: string;
             /**
@@ -905,6 +982,12 @@ export interface components {
         };
         /** DropDuplicatesInput */
         DropDuplicatesInput: {
+            /**
+             * Title
+             * @description Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính
+             * @default null
+             */
+            title: string | null;
             /** Version Ref */
             version_ref: string;
             /**
@@ -950,6 +1033,12 @@ export interface components {
         };
         /** ExecutePythonInput */
         ExecutePythonInput: {
+            /**
+             * Title
+             * @description Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính
+             * @default null
+             */
+            title: string | null;
             /** Code */
             code: string;
             /** Inputs */
@@ -969,6 +1058,12 @@ export interface components {
         };
         /** ExportResultsInput */
         ExportResultsInput: {
+            /**
+             * Title
+             * @description Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính
+             * @default null
+             */
+            title: string | null;
             /** Version Ref */
             version_ref: string;
             /**
@@ -993,6 +1088,12 @@ export interface components {
         FeatureInput: components["schemas"]["OneHotInput"] | components["schemas"]["OrdinalInput"] | components["schemas"]["ScaleInput"] | components["schemas"]["LogTransformInput"] | components["schemas"]["BinningInput"] | components["schemas"]["NumericFeatureInput"] | components["schemas"]["DatetimeFeaturesInput"];
         /** FillMissingInput */
         FillMissingInput: {
+            /**
+             * Title
+             * @description Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính
+             * @default null
+             */
+            title: string | null;
             /** Version Ref */
             version_ref: string;
             /**
@@ -1017,6 +1118,12 @@ export interface components {
         };
         /** HandleOutliersInput */
         HandleOutliersInput: {
+            /**
+             * Title
+             * @description Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính
+             * @default null
+             */
+            title: string | null;
             /** Version Ref */
             version_ref: string;
             /**
@@ -1041,6 +1148,12 @@ export interface components {
         };
         /** HeatmapInput */
         HeatmapInput: {
+            /**
+             * Title
+             * @description Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính
+             * @default null
+             */
+            title: string | null;
             /** Version Ref */
             version_ref: string;
             /**
@@ -1068,6 +1181,12 @@ export interface components {
         };
         /** HistogramInput */
         HistogramInput: {
+            /**
+             * Title
+             * @description Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính
+             * @default null
+             */
+            title: string | null;
             /** Version Ref */
             version_ref: string;
             /**
@@ -1108,6 +1227,12 @@ export interface components {
         };
         /** IQRInput */
         IQRInput: {
+            /**
+             * Title
+             * @description Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính
+             * @default null
+             */
+            title: string | null;
             /** Version Ref */
             version_ref: string;
             /**
@@ -1153,6 +1278,12 @@ export interface components {
         };
         /** IsolationForestInput */
         IsolationForestInput: {
+            /**
+             * Title
+             * @description Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính
+             * @default null
+             */
+            title: string | null;
             /** Version Ref */
             version_ref: string;
             /**
@@ -1203,6 +1334,12 @@ export interface components {
         };
         /** LineInput */
         LineInput: {
+            /**
+             * Title
+             * @description Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính
+             * @default null
+             */
+            title: string | null;
             /** Version Ref */
             version_ref: string;
             /**
@@ -1243,6 +1380,12 @@ export interface components {
         };
         /** LogTransformInput */
         LogTransformInput: {
+            /**
+             * Title
+             * @description Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính
+             * @default null
+             */
+            title: string | null;
             /** Version Ref */
             version_ref: string;
             /**
@@ -1317,6 +1460,12 @@ export interface components {
         };
         /** NumericFeatureInput */
         NumericFeatureInput: {
+            /**
+             * Title
+             * @description Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính
+             * @default null
+             */
+            title: string | null;
             /** Version Ref */
             version_ref: string;
             /**
@@ -1341,6 +1490,12 @@ export interface components {
         };
         /** OneHotInput */
         OneHotInput: {
+            /**
+             * Title
+             * @description Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính
+             * @default null
+             */
+            title: string | null;
             /** Version Ref */
             version_ref: string;
             /**
@@ -1391,6 +1546,12 @@ export interface components {
         };
         /** OrdinalInput */
         OrdinalInput: {
+            /**
+             * Title
+             * @description Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính
+             * @default null
+             */
+            title: string | null;
             /** Version Ref */
             version_ref: string;
             /**
@@ -1436,6 +1597,12 @@ export interface components {
         };
         /** ProfileDataInput */
         ProfileDataInput: {
+            /**
+             * Title
+             * @description Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính
+             * @default null
+             */
+            title: string | null;
             /** Version Ref */
             version_ref: string;
             /**
@@ -1454,6 +1621,18 @@ export interface components {
              * @default null
              */
             target: string | null;
+            /**
+             * Columns
+             * @description Các cột cần profiling; null để lấy toàn bộ cột
+             * @default null
+             */
+            columns: string[] | null;
+            /**
+             * Include Distributions
+             * @description Chỉ tạo bảng phân phối khi người dùng yêu cầu
+             * @default false
+             */
+            include_distributions: boolean;
         };
         /** ProfileOutput */
         ProfileOutput: {
@@ -1516,6 +1695,12 @@ export interface components {
         };
         /** RecommendSchemaInput */
         RecommendSchemaInput: {
+            /**
+             * Title
+             * @description Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính
+             * @default null
+             */
+            title: string | null;
             /** Version Ref */
             version_ref: string;
             /**
@@ -1579,6 +1764,12 @@ export interface components {
         SSEEvent_ToolOutput_: components["schemas"]["StatusEvent"] | components["schemas"]["TextDeltaEvent"] | components["schemas"]["ToolResultEvent_ToolOutput_"] | components["schemas"]["ChartReadyEvent"] | components["schemas"]["ArtifactReadyEvent"] | components["schemas"]["InputRequiredEvent"] | components["schemas"]["ErrorEvent"] | components["schemas"]["DoneEvent"];
         /** ScaleInput */
         ScaleInput: {
+            /**
+             * Title
+             * @description Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính
+             * @default null
+             */
+            title: string | null;
             /** Version Ref */
             version_ref: string;
             /**
@@ -1603,6 +1794,12 @@ export interface components {
         };
         /** ScatterInput */
         ScatterInput: {
+            /**
+             * Title
+             * @description Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính
+             * @default null
+             */
+            title: string | null;
             /** Version Ref */
             version_ref: string;
             /**
@@ -1629,6 +1826,12 @@ export interface components {
         };
         /** ScatterMatrixInput */
         ScatterMatrixInput: {
+            /**
+             * Title
+             * @description Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính
+             * @default null
+             */
+            title: string | null;
             /** Version Ref */
             version_ref: string;
             /**
@@ -1686,6 +1889,12 @@ export interface components {
         };
         /** SplitDataInput */
         SplitDataInput: {
+            /**
+             * Title
+             * @description Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính
+             * @default null
+             */
+            title: string | null;
             /** Version Ref */
             version_ref: string;
             /**
@@ -1919,6 +2128,12 @@ export interface components {
         };
         /** WelchInput */
         WelchInput: {
+            /**
+             * Title
+             * @description Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính
+             * @default null
+             */
+            title: string | null;
             /** Version Ref */
             version_ref: string;
             /**
@@ -1965,6 +2180,12 @@ export interface components {
         };
         /** ZScoreInput */
         ZScoreInput: {
+            /**
+             * Title
+             * @description Tiêu đề ngắn, dễ hiểu cho kết quả chính, theo ngôn ngữ người dùng; nêu nội dung/cột/phương pháp, không dùng tên tool hoặc kết luận chưa được tính
+             * @default null
+             */
+            title: string | null;
             /** Version Ref */
             version_ref: string;
             /**
@@ -2333,6 +2554,35 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["RunAccepted"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_artifact_internal_v1_artifacts__artifact_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                artifact_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

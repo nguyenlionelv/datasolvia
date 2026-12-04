@@ -720,6 +720,7 @@ def test_openapi_exposes_contract_without_placeholder_routes():
         "/internal/v1/datasets", "/internal/v1/datasets/{dataset_id}", "/internal/v1/runs/{run_id}",
         "/internal/v1/runs/{run_id}/events", "/internal/v1/runs/{run_id}/cancel",
         "/internal/v1/runs/{run_id}/input", "/internal/v1/sessions/{session_id}/messages",
+        "/internal/v1/artifacts/{artifact_id}",
     }
     components = schema["components"]["schemas"]
     for name in [

@@ -113,10 +113,20 @@ class SandboxManager:
 
     # hàm chính
     def execute(
-        self,
-        task: SandboxTask,
-        limits: SandboxLimits | None = None,
+        self, task: SandboxTask, limits: SandboxLimits | None = None,
         cancel_event: Event | None = None,
+    ) -> SandboxResult:
+        return self._execute(task, limits, cancel_event, trusted_tool=False)
+
+    def execute_tool(
+        self, task: SandboxTask, limits: SandboxLimits | None = None,
+        cancel_event: Event | None = None,
+    ) -> SandboxResult:
+        return self._execute(task, limits, cancel_event, trusted_tool=True)
+
+    def _execute(
+        self, task: SandboxTask, limits: SandboxLimits | None,
+        cancel_event: Event | None, *, trusted_tool: bool,
     ) -> SandboxResult:
         # set limit và cancel_event mặc định nếu không được cung cấp
         limits = limits or SandboxLimits()
@@ -125,8 +135,11 @@ class SandboxManager:
         if cancel_event.is_set():
             return SandboxResult("cancelled", None, "", "")
 
-        # validate code trước khi thực thi
-        self.validate_code(task.code)
+        # Tool tin cậy chỉ chạy entrypoint cố định, không dùng code trong task
+        code = "from ai_service.execution.tool_runner import main\nmain()"
+        if not trusted_tool:
+            self.validate_code(task.code)
+            code = task.code
         run_dir, input_dir, output_dir = self._validate_paths(task)
 
         # khởi tạo trạng thái mặc định cho kết quả thực thi
@@ -160,7 +173,7 @@ class SandboxManager:
             request_file.write_text(
                 json.dumps(
                     {
-                        "code": task.code,
+                        "code": code,
                         "max_log_bytes": limits.max_log_bytes,
                         "max_output_bytes": limits.max_output_bytes,
                     },

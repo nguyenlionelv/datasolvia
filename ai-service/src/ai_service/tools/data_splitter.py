@@ -1,4 +1,7 @@
-"""DataSplitter (split_data): Chia train/test trước bước fit
+from ai_service.tools.base_tool import BaseTool
 
-TODO(SYS-06): chưa triển khai.
-"""
+
+class DataSplitter(BaseTool):
+    name = "split_data"
+    description = "Chia train/test theo strategy đã yêu cầu, giữ mã dòng và seed."
+    required_capabilities = frozenset({"transform_data"})

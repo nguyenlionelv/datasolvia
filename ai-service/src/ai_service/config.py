@@ -58,3 +58,53 @@ def load_settings() -> Settings:
         sandbox_image=os.getenv("SANDBOX_IMAGE", "").strip() or None,
         sandbox_runtime_dir=os.getenv("SANDBOX_RUNTIME_DIR", "").strip() or None,
     )
+
+
+@dataclass(frozen=True)
+class ModelSettings:
+    provider: str = "gemini"
+    model: str = ""
+    fallback_provider: str = "openai"
+    fallback_model: str = ""
+    attempt_timeout_seconds: float = 20.0
+    total_timeout_seconds: float = 45.0
+    first_token_timeout_seconds: float = 10.0
+    idle_timeout_seconds: float = 10.0
+    fallback_reserve_seconds: float = 10.0
+    failure_threshold: int = 3
+    cooldown_seconds: float = 60.0
+    max_output_tokens: int = 8192
+
+    def __post_init__(self):
+        if (self.provider not in {"gemini", "openai"} or self.fallback_provider not in {"gemini", "openai"}
+                or self.provider == self.fallback_provider):
+            raise ValueError("Cần primary và fallback thuộc hai provider khác nhau")
+        timeouts = (self.attempt_timeout_seconds, self.total_timeout_seconds,
+                    self.first_token_timeout_seconds, self.idle_timeout_seconds,
+                    self.fallback_reserve_seconds, self.cooldown_seconds)
+        if any(not math.isfinite(value) or value <= 0 for value in timeouts):
+            raise ValueError("Timeout và cooldown phải là số dương hữu hạn")
+        if self.fallback_reserve_seconds >= self.total_timeout_seconds:
+            raise ValueError("Thời gian dành cho fallback phải nhỏ hơn deadline chung")
+        if (type(self.failure_threshold) is not int or self.failure_threshold < 1
+                or type(self.max_output_tokens) is not int or self.max_output_tokens < 1):
+            raise ValueError("Ngưỡng lỗi và token limit phải là số nguyên dương")
+
+
+def load_model_settings(environ=None) -> ModelSettings:
+    values = os.environ if environ is None else environ
+    provider = values.get("LLM_PROVIDER", "gemini").strip()
+    fallback = "openai" if provider == "gemini" else "gemini"
+    return ModelSettings(
+        provider=provider, model=values.get("LLM_MODEL", "").strip(),
+        fallback_provider=values.get("LLM_FALLBACK_PROVIDER", "").strip() or fallback,
+        fallback_model=values.get("LLM_FALLBACK_MODEL", "").strip(),
+        attempt_timeout_seconds=float(values.get("LLM_ATTEMPT_TIMEOUT", "20")),
+        total_timeout_seconds=float(values.get("LLM_TOTAL_TIMEOUT", "45")),
+        first_token_timeout_seconds=float(values.get("LLM_FIRST_TOKEN_TIMEOUT", "10")),
+        idle_timeout_seconds=float(values.get("LLM_IDLE_TIMEOUT", "10")),
+        fallback_reserve_seconds=float(values.get("LLM_FALLBACK_RESERVE", "10")),
+        failure_threshold=int(values.get("LLM_BREAKER_FAILURE_THRESHOLD", "3")),
+        cooldown_seconds=float(values.get("LLM_BREAKER_COOLDOWN", "60")),
+        max_output_tokens=int(values.get("LLM_MAX_OUTPUT_TOKENS", "8192")),
+    )

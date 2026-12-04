@@ -135,3 +135,23 @@ class ToolOperationRecord(Base):
     request_hash: Mapped[str]
     status: Mapped[str] = mapped_column(default="pending")
     result: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+
+
+# lưu lại nhật ký gọi model LLM
+class ModelAttemptRecord(Base):
+    __tablename__ = "model_attempts"
+
+    id: Mapped[str] = mapped_column(primary_key=True)
+    run_id: Mapped[str] = mapped_column(ForeignKey("runs.id"))
+    invocation_id: Mapped[str]
+    request_id: Mapped[str]
+    prompt_version: Mapped[str]
+    attempt_number: Mapped[int]
+    provider: Mapped[str]
+    model: Mapped[str]
+    status: Mapped[str]
+    duration_ms: Mapped[float]
+    input_tokens: Mapped[int | None]
+    output_tokens: Mapped[int | None]
+    total_tokens: Mapped[int | None]
+    error_code: Mapped[str | None]

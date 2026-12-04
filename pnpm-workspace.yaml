@@ -4,4 +4,5 @@ packages:
   - packages/*
 
 allowBuilds:
+  es5-ext: false
   esbuild@0.28.2: true

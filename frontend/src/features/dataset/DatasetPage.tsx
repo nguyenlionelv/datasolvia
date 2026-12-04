@@ -56,8 +56,8 @@ export function DatasetPage({ projectName, onProjectNameChange, file, onSelectFi
   }
 
   return <div className="page-content">
-    <div className="page-heading"><div><span className="eyebrow">DỮ LIỆU CỦA BẠN</span><h1>Dataset</h1><p>{complete ? "Metadata, schema và preview từ dữ liệu đã nhập hợp lệ." : "Bắt đầu với một CSV. Khám phá cấu trúc dữ liệu trước khi phân tích."}</p></div>
-      <span className={`badge ${complete ? "badge-success" : importer.accepted ? "badge-info" : "badge-neutral"}`}><span className="status-dot" />{complete ? "Đã nhập hợp lệ" : importer.accepted ? "Đã tiếp nhận" : "Chưa có dữ liệu"}</span></div>
+    <div className="page-heading"><div><h1>Dataset</h1><p>{complete ? "Metadata, schema và preview từ dữ liệu đã nhập hợp lệ." : "Bắt đầu với một CSV. Khám phá cấu trúc dữ liệu trước khi phân tích."}</p></div>
+      {!complete && <span className={`badge ${importer.accepted ? "badge-info" : "badge-neutral"}`}><span className="status-dot" />{importer.accepted ? "Đã tiếp nhận" : "Chưa có dữ liệu"}</span>}</div>
 
     {fileError && <div className="feedback feedback-error" role="alert"><Icon name="warning" size={18} /><div><strong>Chưa thể chọn file</strong><p>{fileError}</p></div></div>}
     {importer.error && <div className="feedback feedback-error" role="alert"><Icon name="warning" size={18} /><div><strong>{importer.accepted && !stopped ? "Kết nối theo dõi bị gián đoạn" : "Không thể nhập dữ liệu"}</strong><p>{importer.error.message}</p>
@@ -144,20 +144,17 @@ function DatasetDetails({ dataset }: { dataset: DatasetResponse }) {
       <div className="metrics-grid"><div><span className="metric-label">SỐ DÒNG</span><strong className="metric-value">{dataset.row_count?.toLocaleString("vi-VN") ?? "—"}</strong></div>
         <div><span className="metric-label">SỐ CỘT</span><strong className="metric-value">{dataset.column_count?.toLocaleString("vi-VN") ?? "—"}</strong></div>
         <div><span className="metric-label">DUNG LƯỢNG CSV</span><strong className="metric-value metric-size">{formatBytes(dataset.size_bytes)}</strong></div></div>
-      <p className="metadata-footer">Version: {dataset.current_version_id} · Revision: {dataset.revision}</p>
     </section>
     <section className="card" aria-label="Schema"><div className="card-heading"><div><h2>Schema</h2><p>Kiểu dữ liệu được nhận diện từ CSV đã nhập.</p></div><span className="badge badge-neutral">{dataset.columns.length} cột</span></div>
       <div className="table-scroll" tabIndex={0} role="region" aria-label="Bảng schema, cuộn ngang nếu cần"><table><thead><tr><th scope="col">Tên cột</th><th scope="col">Kiểu dữ liệu</th><th scope="col">Vai trò</th></tr></thead><tbody>
         {dataset.columns.map((column) => <tr key={column.name}><td>{column.name}</td><td><span className="column-type">{column.dtype}</span></td><td className="muted">Chưa xác nhận</td></tr>)}
       </tbody></table></div>
     </section>
-    <section className="card" aria-label="Preview"><div className="card-heading"><div><h2>Preview dữ liệu</h2><p>Các dòng dữ liệu từ phiên bản đang xem.</p></div><span className="badge badge-info">{preview?.rows.length ?? 0} dòng hiển thị</span></div>
+    <section className="card" aria-label="Preview"><div className="card-heading"><div><h2>Preview</h2><p>Các dòng dữ liệu từ phiên bản đang xem.</p></div><span className="badge badge-info">{preview?.rows.length ?? 0} dòng hiển thị</span></div>
       {preview && preview.rows.length > 0 ? <><div className="table-scroll" tabIndex={0} role="region" aria-label="Bảng preview, cuộn ngang nếu cần"><table><thead><tr>{preview.columns.map((column) => <th key={column.name} scope="col">{column.name}</th>)}</tr></thead>
         <tbody>{preview.rows.map((row, index) => <tr key={`${preview.offset ?? 0}-${index}`}>{preview.columns.map((column) => <td key={column.name} title={row[column.name] == null ? "Giá trị thiếu" : String(row[column.name])}>{row[column.name] == null ? <span className="cell-null">—</span> : String(row[column.name])}</td>)}</tr>)}</tbody></table></div>
-        <p className="table-caption">Hiển thị {preview.rows.length.toLocaleString("vi-VN")} / {preview.total_rows.toLocaleString("vi-VN")} dòng{preview.offset !== null ? ` · Bắt đầu từ dòng ${(preview.offset + 1).toLocaleString("vi-VN")}` : ""} · Version {preview.dataset_version_id}</p>
-        {Object.keys(preview.sampling).length > 0 && <p className="table-caption">Sampling: {Object.entries(preview.sampling).map(([key, value]) => `${key}: ${String(value)}`).join(" · ")}</p>}</> :
+        <p className="table-caption">Hiển thị {preview.rows.length.toLocaleString("vi-VN")} / {preview.total_rows.toLocaleString("vi-VN")} dòng</p></> :
         <p className="table-caption">Chưa có dòng preview trong phản hồi này.</p>}
     </section>
-    <div className="feedback feedback-success"><Icon name="check" size={18} /><div><strong>Dataset đã sẵn sàng để xem</strong><p>Nhập CSV thành công chưa xác nhận dữ liệu sẵn sàng để train. Phân tích và chuẩn bị dữ liệu sẽ được bổ sung sau.</p></div></div>
   </>;
 }

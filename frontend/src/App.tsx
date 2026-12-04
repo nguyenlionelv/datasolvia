@@ -5,27 +5,47 @@ import { FuturePage, Workspace, type WorkspacePage } from "./components/Workspac
 import { DatasetPage } from "./features/dataset/DatasetPage";
 import { validateCsvFile } from "./features/upload";
 import { useCsvImport } from "./features/upload/useCsvImport";
+import { useAnalysis } from "./features/chat/useAnalysis";
+import { AnalysisPage } from "./features/chat/AnalysisPage";
+import { analysisResultFromHash, analysisResultHash } from "./features/chat/navigation";
 
-function pageFromHash(): WorkspacePage {
-  const page = window.location.hash.slice(1);
+function pageFromHash(hash: string): WorkspacePage {
+  const page = hash.slice(1).split("/")[0];
   return page === "analysis" || page === "preparation" || page === "version" ? page : "dataset";
 }
 
 export default function App() {
-  const [page, setPage] = useState<WorkspacePage>(pageFromHash);
+  const [navigation, setNavigation] = useState(() => ({ hash: window.location.hash, key: 0 }));
+  const page = pageFromHash(navigation.hash);
   const [projectName, setProjectName] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [message, setMessage] = useState("Chưa kiểm tra kết nối.");
   const [loading, setLoading] = useState(false);
   const importer = useCsvImport();
-  const busy = ["creating", "uploading", "importing"].includes(importer.phase);
+  const analysis = useAnalysis(importer.session?.session_id, importer.dataset);
+  const busy = ["creating", "uploading", "importing"].includes(importer.phase) || !!analysis.active;
 
   useEffect(() => {
-    const updatePage = () => setPage(pageFromHash());
+    const updatePage = () => {
+      const hash = window.location.hash;
+      setNavigation((current) => current.hash === hash ? current : { hash, key: current.key + 1 });
+    };
     window.addEventListener("hashchange", updatePage);
-    return () => window.removeEventListener("hashchange", updatePage);
+    window.addEventListener("popstate", updatePage);
+    return () => {
+      window.removeEventListener("hashchange", updatePage);
+      window.removeEventListener("popstate", updatePage);
+    };
   }, []);
+
+  function navigate(hash: string) {
+    if (window.location.hash !== hash) {
+      window.history.pushState(null, "", hash);
+    }
+
+    setNavigation((current) => ({ hash, key: current.key + 1 }));
+  }
 
   async function handleCheck() {
     setLoading(true);
@@ -55,8 +75,7 @@ export default function App() {
     setProjectName("");
     setFile(null);
     setFileError(null);
-    setPage("dataset");
-    window.location.hash = "dataset";
+    navigate("#dataset");
     requestAnimationFrame(() => document.getElementById("project-name")?.focus());
   }
 
@@ -67,14 +86,17 @@ export default function App() {
       : "CSV tối đa 10 MB, 50.000 dòng và 100 cột.";
 
   return (
-    <Workspace page={page} onPageChange={setPage} projectName={projectName}
+    <Workspace page={page} onPageChange={(next) => navigate(`#${next}`)}
+      onOpenResult={(turnId) => navigate(analysisResultHash(turnId))} projectName={projectName}
       filename={importer.dataset?.filename ?? file?.name} sessionId={importer.session?.session_id}
-      onNewProject={newProject} busy={busy} importMessage={context}
+      onNewProject={newProject} busy={busy} importMessage={context} analysis={analysis}
       connectionControl={<><button className="button button-subtle" type="button" onClick={handleCheck} disabled={loading}>
         <Icon name="link" size={16} />{loading ? "Đang kiểm tra..." : "Kiểm tra kết nối"}</button>
         <p className="connection-message" role="status" aria-live="polite">{message}</p></>}>
       {page === "dataset" ? <DatasetPage projectName={projectName} onProjectNameChange={setProjectName}
-        file={file} onSelectFile={selectFile} fileError={fileError} importer={importer} /> : <FuturePage page={page} />}
+        file={file} onSelectFile={selectFile} fileError={fileError} importer={importer} />
+        : page === "analysis" ? <AnalysisPage turns={analysis.turns} ready={analysis.ready}
+          targetId={analysisResultFromHash(navigation.hash)} navigationKey={navigation.key} /> : <FuturePage page={page} />}
     </Workspace>
   );
 }
